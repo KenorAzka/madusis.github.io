@@ -6,29 +6,29 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('products', function (Blueprint $table) {
-            $table->id(); // ID Auto-increment
-            // Gunakan foreignId agar otomatis mendeteksi relasi integer ke categories
-            $table->foreignId('category_id')->constrained('categories')->onDelete('cascade');
-            $table->string('name');
-            $table->string('slug')->unique();
-            $table->decimal('purchase_price', 12, 2);
-            $table->decimal('selling_price', 12, 2);
-            $table->integer('stock')->default(0);
-            $table->string('unit')->default('pcs');
+            $table->string('id', 50)->primary();
+            $table->string('category_id', 50);
+            $table->string('name', 150);
+            $table->string('slug', 180)->unique();
+            $table->decimal('purchase_price', 12, 2)->default(0);
+            $table->decimal('selling_price', 12, 2)->default(0);
+            $table->unsignedInteger('stock')->default(0);
+            $table->string('unit', 30)->default('pcs');
             $table->boolean('is_available')->default(true);
             $table->string('image')->nullable();
             $table->timestamps();
+
+            $table->foreign('category_id')
+                  ->references('id')
+                  ->on('categories')
+                  ->onDelete('cascade')
+                  ->onUpdate('cascade');
         });
     }
-    /**
-     * Reverse the migrations.
-     */
+
     public function down(): void
     {
         Schema::dropIfExists('products');

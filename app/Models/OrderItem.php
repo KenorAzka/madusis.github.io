@@ -9,7 +9,12 @@ class OrderItem extends Model
 {
     use HasFactory;
 
+    // Konfigurasi ID String (VARCHAR)
+    public $incrementing = false;
+    protected $keyType = 'string';
+
     protected $fillable = [
+        'id',
         'order_id',
         'product_id',
         'quantity',

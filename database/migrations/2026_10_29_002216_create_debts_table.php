@@ -6,25 +6,31 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('debts', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('customer_id')->constrained('users')->onDelete('cascade');
-            $table->foreignId('order_id')->nullable()->constrained('orders')->onDelete('set null');
-            $table->decimal('total_debt', 12, 2);
-            $table->decimal('remaining_debt', 12, 2);
-            $table->string('status')->default('unpaid'); // unpaid, partial, paid
+            $table->string('id', 50)->primary();
+            $table->string('customer_id', 50);
+            $table->string('order_id', 50)->nullable();
+            $table->decimal('total_debt', 12, 2)->default(0);
+            $table->decimal('remaining_debt', 12, 2)->default(0);
+            $table->enum('status', ['unpaid', 'partial', 'paid'])->default('unpaid');
             $table->timestamps();
+
+            $table->foreign('customer_id')
+                  ->references('id')
+                  ->on('users')
+                  ->onDelete('cascade')
+                  ->onUpdate('cascade');
+
+            $table->foreign('order_id')
+                  ->references('id')
+                  ->on('orders')
+                  ->onDelete('set null')
+                  ->onUpdate('cascade');
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('debts');

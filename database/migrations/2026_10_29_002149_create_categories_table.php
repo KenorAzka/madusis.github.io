@@ -6,22 +6,16 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('categories', function (Blueprint $table) {
-            $table->id(); // ID Auto-increment (1, 2, 3...)
-            $table->string('name');
-            $table->string('slug')->unique();
+            $table->string('id', 50)->primary();
+            $table->string('name', 100);
+            $table->string('slug', 120)->nullable()->unique();
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('categories');

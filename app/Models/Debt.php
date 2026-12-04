@@ -9,11 +9,16 @@ class Debt extends Model
 {
     use HasFactory;
 
+    // Konfigurasi ID String (VARCHAR)
+    public $incrementing = false;
+    protected $keyType = 'string';
+
     protected $fillable = [
+        'id',
         'customer_id',
         'order_id',
-        'total_debt',     // Disesuaikan dengan migration
-        'remaining_debt', // Disesuaikan dengan migration
+        'total_debt',
+        'remaining_debt',
         'status',
     ];
 

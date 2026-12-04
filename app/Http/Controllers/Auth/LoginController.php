@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Services\ActivityLogger;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
-use Illuminate\Http\Request; // Jangan lupa import Request
+use Illuminate\Http\Request;
 
 class LoginController extends Controller
 {
@@ -18,24 +19,56 @@ class LoginController extends Controller
         $this->middleware('auth')->only('logout');
     }
 
-    /**
-     * Menyesuaikan arah redirect setelah login berhasil berdasarkan role user.
-     */
     protected function authenticated(Request $request, $user)
     {
+        ActivityLogger::record(
+            module: 'auth',
+            action: 'login',
+            description: 'Pengguna ' . $user->name . ' (' . strtoupper((string) $user->role) . ') berhasil login ke sistem',
+            customerName: $user->role === 'customer' ? $user->name : null,
+            targetId: (string) $user->id,
+            explicitActor: $user
+        );
+
         if ($user->role === 'customer') {
             return redirect()->route('customer.catalog');
         }
-
         if ($user->role === 'owner') {
             return redirect()->route('owner.dashboard');
         }
-
         if ($user->role === 'admin') {
             return redirect()->route('admin.dashboard');
         }
 
-        // Default untuk kasir atau role lainnya
         return redirect()->route('cashier.index');
+    }
+
+    public function logout(Request $request)
+    {
+        /** @var \App\Models\User|null $currentUser */
+        $currentUser = $this->guard()->user();
+
+        if ($currentUser) {
+            ActivityLogger::record(
+                module: 'auth',
+                action: 'logout',
+                description: 'Pengguna ' . $currentUser->name . ' (' . strtoupper((string) $currentUser->role) . ') logout dari sistem',
+                customerName: $currentUser->role === 'customer' ? $currentUser->name : null,
+                targetId: (string) $currentUser->id,
+                explicitActor: $currentUser
+            );
+        }
+
+        $this->guard()->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        if ($response = $this->loggedOut($request)) {
+            return $response;
+        }
+
+        return $request->wantsJson()
+            ? response()->json([], 204)
+            : redirect('/');
     }
 }

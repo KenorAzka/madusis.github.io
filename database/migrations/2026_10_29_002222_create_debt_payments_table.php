@@ -6,22 +6,22 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('debt_payments', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('debt_id')->constrained('debts')->onDelete('cascade');
-            $table->decimal('amount_paid', 12, 2);
+            $table->string('id', 50)->primary();
+            $table->string('debt_id', 50);
+            $table->decimal('amount_paid', 12, 2)->default(0);
             $table->timestamps();
+
+            $table->foreign('debt_id')
+                  ->references('id')
+                  ->on('debts')
+                  ->onDelete('cascade')
+                  ->onUpdate('cascade');
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('debt_payments');

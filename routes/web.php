@@ -14,6 +14,10 @@ use App\Http\Controllers\OwnerController;
 use App\Http\Controllers\DebtController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\CustomerManagementController;
+use App\Http\Controllers\ActivityLogController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -105,6 +109,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/cashier/product', [CashierController::class, 'storeProduct'])->name('cashier.product.store');
     Route::put('/product/{id}', [CashierController::class, 'updateProduct'])->name('product.update');
 
+    // ==========================================
+    // KELOLA CUSTOMER (Owner, Admin, Kasir)
+    // ==========================================
+    Route::prefix('manage-customers')->name('customer-management.')->group(function () {
+        Route::get('/', [CustomerManagementController::class, 'index'])->name('index');
+        Route::post('/', [CustomerManagementController::class, 'store'])->name('store');
+        Route::put('/{id}', [CustomerManagementController::class, 'update'])->name('update');
+    });
+    Route::delete('/customer-management/{id}', [CustomerManagementController::class, 'destroy'])->name('customer-management.destroy');
+
+    
     // Buku Utang / Bon Pelanggan
     Route::get('/debts', [DebtController::class, 'index'])->name('debts.index');
     Route::get('/debts/{id}', [DebtController::class, 'show'])->name('debts.show');
@@ -114,21 +129,31 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/catalog', [CustomerController::class, 'catalog'])->name('customer.catalog');
     Route::get('/my-debts', [CustomerController::class, 'myDebts'])->name('customer.debts');
+    Route::post('/cashier/orders/{id}/void', [CashierController::class, 'voidOrder'])->name('cashier.orders.void');
 
     // Ringkasan Shift Kasir
     Route::get('/cashier/summary', [CashierController::class, 'dailySummary'])->name('cashier.summary');
+
+    // Log Aktivitas (Owner, Admin, Kasir)
+    Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
 
     // 2. AKSES KHUSUS ADMIN
     Route::middleware(['role:admin'])->prefix('admin')->group(function () {
         Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
         Route::get('/products/create', [AdminController::class, 'createProduct'])->name('admin.products.create');
         Route::get('/products/{id}/edit', [AdminController::class, 'editProduct'])->name('admin.products.edit');
+        Route::delete('/admin/products/{id}', [CashierController::class, 'deleteProduct'])->name('admin.products.destroy');
     });
 
     // 3. AKSES KHUSUS OWNER
-    Route::middleware(['role:owner'])->prefix('owner')->group(function () {
-        Route::get('/dashboard', [OwnerController::class, 'dashboard'])->name('owner.dashboard');
-        Route::get('/reports', [OwnerController::class, 'reports'])->name('owner.reports');
+    Route::middleware(['role:owner'])->prefix('owner')->name('owner.')->group(function () {
+        Route::get('/dashboard', [OwnerController::class, 'dashboard'])->name('dashboard');
+        Route::get('/reports', [OwnerController::class, 'reports'])->name('reports');
+        Route::get('/employees', [EmployeeController::class, 'index'])->name('employees.index');
+        Route::get('/employees/create', [EmployeeController::class, 'create'])->name('employees.create');
+        Route::post('/employees', [EmployeeController::class, 'store'])->name('employees.store');
+        Route::delete('/employees/{id}', [EmployeeController::class, 'destroy'])->name('employees.destroy');
+        Route::resource('employees', EmployeeController::class)->except(['show', 'edit']);
     });
 
     // 4. AKSES KHUSUS BACKUP & RESTORE DATABASE (Admin & Owner)
@@ -139,7 +164,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             }
             return view('backup.index');
         })->name('database.index');
-        
+        Route::get('/', [BackupController::class, 'index'])->name('database.index');
         Route::get('/backup', [BackupController::class, 'backup'])->name('database.backup');
         Route::post('/restore', [BackupController::class, 'restore'])->name('database.restore');
     });

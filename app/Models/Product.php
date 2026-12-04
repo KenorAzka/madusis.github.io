@@ -9,7 +9,12 @@ class Product extends Model
 {
     use HasFactory;
 
+    // Konfigurasi ID String (VARCHAR)
+    public $incrementing = false;
+    protected $keyType = 'string';
+
     protected $fillable = [
+        'id',
         'category_id', 
         'name', 
         'slug', 

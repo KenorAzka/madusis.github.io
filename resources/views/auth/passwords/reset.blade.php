@@ -1,147 +1,179 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Madusis - Buat Password Baru</title>
-    <link rel="icon" href="{{ asset('images/logo2.svg') }}" type="image/png">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="{{ asset('css/login-swirl.css') }}">
-</head>
-<body>
-    <canvas id="water-canvas"></canvas>
-    
-    <div class="top-navbar">
-        <a href="#" class="brand-logo">
-            <i class="fa-solid fa-store"></i> MADUSIS
-        </a>
+@extends('layouts.auth')
+
+@section('title', 'Madusis — Buat Password Baru')
+@section('mobile_subtitle', 'Account Credential Recovery')
+
+@section('brand_panel')
+<div>
+    <div class="brand-header">
+        <div class="brand-icon"><i class="fa-solid fa-store"></i></div>
+        <div>
+            <div class="brand-title">MADUSIS</div>
+            <div class="brand-subtitle">Account Credential Recovery</div>
+        </div>
     </div>
 
-    <div class="login-card">
-        <div class="login-header">
-            <h2>PASSWORD BARU</h2>
-            <p>Masukkan password baru untuk akun Anda</p>
+    <div style="margin-top: 26px;">
+        <h1 style="font-size: 22px; font-weight: 700; line-height: 1.35; margin-bottom: 10px;">Perbarui Kredensial Akun Anda</h1>
+        <p style="font-size: 12px; line-height: 1.65; color: var(--text-muted);">Gunakan kombinasi password yang kuat dan belum pernah dipakai pada layanan lain untuk menjaga keamanan akses sistem Madusis.</p>
+    </div>
+
+    <div style="margin-top: 18px; background: var(--surface-elevated); border: 1px solid rgba(56, 189, 248, 0.22); border-radius: 15px; padding: 14px;">
+        <div style="font-size:11px;font-weight:600;color:#7dd3fc;margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Tips Keamanan Password</span>
+        </div>
+        <p style="font-size:11px;color:#cbd5e1;line-height:1.55;">Gabungkan huruf besar, huruf kecil, angka, serta simbol, lalu hindari menggunakan informasi pribadi yang mudah ditebak.</p>
+    </div>
+</div>
+
+<div class="brand-footer">
+    <span>&copy; {{ date('Y') }} Madusis POS</span>
+    <span>Pemulihan Akun</span>
+</div>
+@endsection
+
+@section('content')
+<div class="form-header">
+    <h2>Buat Password Baru</h2>
+    <p>Masukkan email dan password baru untuk menyelesaikan pemulihan akun</p>
+</div>
+
+@if ($errors->any())
+    <div class="alert-danger">
+        <i class="fa-solid fa-circle-exclamation" style="margin-top:2px;"></i>
+        <span>{{ $errors->first() }}</span>
+    </div>
+@endif
+
+<form method="POST" action="{{ route('password.update') }}" id="resetForm">
+    @csrf
+    <input type="hidden" name="token" value="{{ $token }}">
+
+    <div class="form-group" style="margin-bottom: 14px;">
+        <label for="email">Alamat Email</label>
+        <div class="input-wrapper">
+            <i class="fa-regular fa-envelope input-icon-left"></i>
+            <input id="email" type="email" class="form-control no-toggle" name="email"
+                value="{{ $email ?? old('email') }}" placeholder="nama@email.com" required autofocus>
+        </div>
+    </div>
+
+    <div class="form-group" style="margin-bottom: 14px;">
+        <label for="password">Password Baru</label>
+        <div class="input-wrapper">
+            <i class="fa-solid fa-lock input-icon-left"></i>
+            <input id="password" type="password" class="form-control" name="password"
+                placeholder="Minimal 6 karakter" required oninput="validatePassword(this.value); checkPasswordMatch();">
+            <i class="fa-regular fa-eye toggle-password" onclick="togglePasswordVisibility('password', this)"></i>
         </div>
 
-        @if ($errors->any())
-            <div class="alert-danger">
-                <i class="fa-solid fa-circle-exclamation me-1"></i>
-                {{ $errors->first() }}
+        <div style="margin-top:8px;padding:10px 12px;border-radius:11px;background:rgba(2,6,23,0.42);border:1px solid rgba(148,163,184,0.14);">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:#94a3b8;margin-bottom:6px;">
+                <span>Kekuatan Password</span>
+                <strong id="strengthLabel" style="color:#fca5a5;">Lemah</strong>
             </div>
-        @endif
-
-        <form method="POST" action="{{ route('password.update') }}" style="text-align: left;">
-            @csrf
-            <input type="hidden" name="token" value="{{ $token }}">
-
-            <div class="form-group">
-                <label for="email">Email</label>
-                <div class="input-wrapper">
-                    <input id="email" type="email" class="form-control" name="email" value="{{ $email ?? old('email') }}" required autofocus>
-                </div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px;">
+                <div id="bar1" style="height:4px;border-radius:999px;background:rgba(148,163,184,0.22);transition:background 0.25s ease;"></div>
+                <div id="bar2" style="height:4px;border-radius:999px;background:rgba(148,163,184,0.22);transition:background 0.25s ease;"></div>
+                <div id="bar3" style="height:4px;border-radius:999px;background:rgba(148,163,184,0.22);transition:background 0.25s ease;"></div>
+                <div id="bar4" style="height:4px;border-radius:999px;background:rgba(148,163,184,0.22);transition:background 0.25s ease;"></div>
             </div>
-
-            <div class="form-group">
-                <label for="password">Password Baru</label>
-                <div class="input-wrapper">
-                    <input id="password" type="password" class="form-control" name="password" placeholder="Min. 6 karakter" required oninput="validatePassword(this.value)">
-                    <i class="fa-regular fa-eye toggle-password" onclick="togglePasswordVisibility('password', this)"></i>
-                </div>
-                <!-- Keterangan Syarat Password -->
-                <ul id="password-requirements" style="list-style: none; font-size: 10px; color: rgba(255, 255, 255, 0.7); margin-top: 6px; padding-left: 5px; line-height: 1.4;">
-                    <li id="length" style="color: #fca5a5;"><i class="fa-solid fa-circle-xmark"></i> Minimal 6 karakter</li>
-                    <li id="letter" style="color: #fca5a5;"><i class="fa-solid fa-circle-xmark"></i> Ada huruf besar & kecil</li>
-                    <li id="number" style="color: #fca5a5;"><i class="fa-solid fa-circle-xmark"></i> Ada angka atau simbol</li>
-                </ul>
-            </div>
-
-            <div class="form-group">
-                <label for="password-confirm">Konfirmasi Password Baru</label>
-                <div class="input-wrapper">
-                    <input id="password-confirm" type="password" class="form-control" name="password_confirmation" placeholder="Ulangi password baru" required>
-                    <i class="fa-regular fa-eye toggle-password" onclick="togglePasswordVisibility('password-confirm', this)"></i>
-                </div>
-            </div>
-
-            <button type="submit" class="btn-submit" style="margin-top: 10px;">
-                Reset Password
-            </button>
-        </form>
+            <ul id="password-requirements" style="list-style:none;display:grid;grid-template-columns:1fr;gap:4px;font-size:10.5px;">
+                <li id="length" style="display:flex;align-items:center;gap:6px;color:#fca5a5;"><i class="fa-solid fa-circle-xmark"></i><span>Min. 6 karakter</span></li>
+                <li id="letter" style="display:flex;align-items:center;gap:6px;color:#fca5a5;"><i class="fa-solid fa-circle-xmark"></i><span>Huruf besar &amp; kecil</span></li>
+                <li id="number" style="display:flex;align-items:center;gap:6px;color:#fca5a5;"><i class="fa-solid fa-circle-xmark"></i><span>Angka (0-9)</span></li>
+                <li id="symbol" style="display:flex;align-items:center;gap:6px;color:#fca5a5;"><i class="fa-solid fa-circle-xmark"></i><span>Simbol (!@#$%^&amp;*)</span></li>
+            </ul>
+        </div>
     </div>
 
-    <script>
-        function togglePasswordVisibility(fieldId, iconElement) {
-            const passwordInput = document.getElementById(fieldId);
-            if (passwordInput.type === 'password') {
-                passwordInput.type = 'text';
-                iconElement.classList.remove('fa-eye');
-                iconElement.classList.add('fa-eye-slash');
-            } else {
-                passwordInput.type = 'password';
-                iconElement.classList.remove('fa-eye-slash');
-                iconElement.classList.add('fa-eye');
-            }
-        }
+    <div class="form-group" style="margin-bottom: 18px;">
+        <label for="password-confirm">Konfirmasi Password Baru</label>
+        <div class="input-wrapper">
+            <i class="fa-solid fa-shield-check input-icon-left"></i>
+            <input id="password-confirm" type="password" class="form-control" name="password_confirmation"
+                placeholder="Ulangi password baru" required oninput="checkPasswordMatch()">
+            <i class="fa-regular fa-eye toggle-password" onclick="togglePasswordVisibility('password-confirm', this)"></i>
+        </div>
+        <div id="matchStatus" style="margin-top:7px;padding:8px 11px;border-radius:10px;background:rgba(2,6,23,0.35);border:1px solid rgba(148,163,184,0.12);font-size:11px;display:flex;align-items:center;gap:7px;color:#94a3b8;">
+            <i class="fa-regular fa-circle-dot"></i>
+            <span>Ketik ulang password baru untuk memastikan cocok.</span>
+        </div>
+    </div>
 
-        const canvas = document.getElementById('water-canvas');
-        const ctx = canvas.getContext('2d');
-        let width, height, cols, rows, buffer1, buffer2;
-        let damping = 0.985;
-        function initWaterGrid() {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-            cols = Math.floor(width / 15);
-            rows = Math.floor(height / 15);
-            buffer1 = Array(cols).fill(0).map(() => Array(rows).fill(0));
-            buffer2 = Array(cols).fill(0).map(() => Array(rows).fill(0));
-        }
-        window.addEventListener('resize', initWaterGrid);
-        initWaterGrid();
-        window.addEventListener('mousemove', function(e) {
-            let cx = Math.floor((e.clientX / width) * cols);
-            let cy = Math.floor((e.clientY / height) * rows);
-            if (cx > 0 && cx < cols - 1 && cy > 0 && cy < rows - 1) {
-                buffer1[cx][cy] = 500;
-            }
+    <button type="submit" class="btn-submit" id="resetSubmitBtn">
+        <i class="fa-solid fa-key" id="resetBtnIcon"></i>
+        <span id="resetBtnText">Simpan Password Baru</span>
+    </button>
+</form>
+
+<div class="auth-footer">
+    Kembali ke halaman masuk?
+    <a href="{{ route('login') }}">Login di sini</a>
+</div>
+@endsection
+
+@push('scripts')
+<script>
+    bindSubmitLoading('resetForm', 'resetSubmitBtn', 'resetBtnIcon', 'resetBtnText', 'Menyimpan password...');
+
+    function setReqItem(el, ok, labelText) {
+        if (!el) return;
+        el.style.color = ok ? '#86efac' : '#fca5a5';
+        el.innerHTML = `<i class="fa-solid ${ok ? 'fa-circle-check' : 'fa-circle-xmark'}"></i><span>${labelText}</span>`;
+    }
+
+    function validatePassword(password) {
+        const hasLength = password.length >= 6;
+        const hasLetter = /(?=.*[a-z])(?=.*[A-Z])/.test(password);
+        const hasNumber = /\d/.test(password);
+        const hasSymbol = /[^A-Za-z0-9\s]/.test(password);
+
+        setReqItem(document.getElementById('length'), hasLength, 'Min. 6 karakter');
+        setReqItem(document.getElementById('letter'), hasLetter, 'Huruf besar & kecil');
+        setReqItem(document.getElementById('number'), hasNumber, 'Angka (0-9)');
+        setReqItem(document.getElementById('symbol'), hasSymbol, 'Simbol (!@#$%^&*)');
+
+        const score = [hasLength, hasLetter, hasNumber, hasSymbol].filter(Boolean).length;
+        const palette = score === 4
+            ? { color: '#4ade80', text: 'Sangat Kuat' }
+            : score === 3
+                ? { color: '#38bdf8', text: 'Kuat' }
+                : score === 2
+                    ? { color: '#facc15', text: 'Sedang' }
+                    : { color: '#f87171', text: 'Lemah' };
+
+        [1, 2, 3, 4].forEach((n, idx) => {
+            const bar = document.getElementById(`bar${n}`);
+            if (bar) bar.style.background = idx < score ? palette.color : 'rgba(148, 163, 184, 0.22)';
         });
-        function computeWaterPhysics() {
-            for (let x = 1; x < cols - 1; x++) {
-                for (let y = 1; y < rows - 1; y++) {
-                    buffer2[x][y] = (buffer1[x - 1][y] + buffer1[x + 1][y] + buffer1[x][y - 1] + buffer1[x][y + 1]) / 2 - buffer2[x][y];
-                    buffer2[x][y] *= damping;
-                }
-            }
-            let temp = buffer1; buffer1 = buffer2; buffer2 = temp;
+
+        const labelEl = document.getElementById('strengthLabel');
+        if (labelEl) {
+            labelEl.textContent = password.length === 0 ? 'Lemah' : palette.text;
+            labelEl.style.color = password.length === 0 ? '#fca5a5' : palette.color;
         }
-        function drawWater() {
-            computeWaterPhysics();
-            let bgGrad = ctx.createLinearGradient(0, 0, width, height);
-            bgGrad.addColorStop(0, '#050b14');
-            bgGrad.addColorStop(0.5, '#0f1c2e');
-            bgGrad.addColorStop(1, '#1c2a3a');
-            ctx.fillStyle = bgGrad;
-            ctx.fillRect(0, 0, width, height);
-            
-            let cellW = width / cols;
-            let cellH = height / rows;
-            ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
-            for (let x = 1; x < cols - 1; x++) {
-                for (let y = 1; y < rows - 1; y++) {
-                    let val = buffer1[x][y];
-                    if (val > 0.5) {
-                        let px = x * cellW;
-                        let py = y * cellH;
-                        let size = Math.min(Math.abs(val) * 0.05, cellW * 1.5);
-                        ctx.beginPath();
-                        ctx.arc(px, py, size, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-                }
-            }
-            requestAnimationFrame(drawWater);
+    }
+
+    function checkPasswordMatch() {
+        const pass = document.getElementById('password')?.value || '';
+        const confirm = document.getElementById('password-confirm')?.value || '';
+        const statusEl = document.getElementById('matchStatus');
+        if (!statusEl) return;
+
+        if (!confirm) {
+            statusEl.style.color = '#94a3b8';
+            statusEl.innerHTML = '<i class="fa-regular fa-circle-dot"></i><span>Ketik ulang password baru untuk memastikan cocok.</span>';
+            return;
         }
-        drawWater();
-    </script>
-</body>
-</html>
+        if (pass === confirm) {
+            statusEl.style.color = '#86efac';
+            statusEl.innerHTML = '<i class="fa-solid fa-circle-check"></i><span>Password baru cocok</span>';
+        } else {
+            statusEl.style.color = '#fca5a5';
+            statusEl.innerHTML = '<i class="fa-solid fa-circle-xmark"></i><span>Konfirmasi password belum sama</span>';
+        }
+    }
+</script>
+@endpush

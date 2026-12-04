@@ -1,10 +1,13 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use App\Models\Order;
 use App\Models\Debt;
 use App\Models\DebtPayment;
+use App\Models\Product;
 use Carbon\Carbon;
 
 class OwnerController extends Controller
@@ -16,26 +19,143 @@ class OwnerController extends Controller
 
     public function dashboard()
     {
-        // Omzet Hari Ini (Total belanja riil hari ini + pembayaran cicilan utang hari ini)
-        $todayOrderOmzet = Order::whereDate('created_at', Carbon::today())
-            ->where('status', '!=', 'cancelled')
-            ->sum('total_amount'); // Menggunakan total_amount, bukan paid_amount agar pas sesuai nominal belanja
+        $now = Carbon::now();
+        $monthStart = $now->copy()->startOfMonth();
+        $monthEnd = $now->copy()->endOfMonth();
 
-        $todayDebtPaymentOmzet = DebtPayment::whereDate('created_at', Carbon::today())
+        // Omzet Bulanan: uang yang benar-benar sudah masuk pada bulan berjalan
+        // (order cash/qris bulan ini + DP/bayar awal order debt bulan ini + cicilan utang bulan ini)
+        $monthlyCashQrisOmzet = Order::whereBetween('created_at', [$monthStart, $monthEnd])
+            ->where('status', '!=', 'cancelled')
+            ->where('payment_method', '!=', 'debt')
+            ->sum('total_amount');
+
+        $monthlyDebtDpOmzet = Order::whereBetween('created_at', [$monthStart, $monthEnd])
+            ->where('status', '!=', 'cancelled')
+            ->where('payment_method', 'debt')
+            ->sum('paid_amount');
+
+        $monthlyDebtPaymentOmzet = DebtPayment::whereBetween('created_at', [$monthStart, $monthEnd])
             ->sum('amount_paid');
 
-        $todayOmzet = $todayOrderOmzet + $todayDebtPaymentOmzet;
+        $monthlyOmzet = (float) $monthlyCashQrisOmzet + (float) $monthlyDebtDpOmzet + (float) $monthlyDebtPaymentOmzet;
 
-        // Total Omzet Keseluruhan
-        $totalOrderOmzet = Order::where('status', '!=', 'cancelled')->sum('total_amount');
+        // Total Omzet Lunas / Diterima Keseluruhan (Sepanjang Masa):
+        // (order cash/qris + DP/bayar awal order debt + seluruh pembayaran cicilan utang)
+        $totalCashQrisOmzet = Order::where('status', '!=', 'cancelled')
+            ->where('payment_method', '!=', 'debt')
+            ->sum('total_amount');
+
+        $totalDebtDpOmzet = Order::where('status', '!=', 'cancelled')
+            ->where('payment_method', 'debt')
+            ->sum('paid_amount');
+
         $totalDebtPaymentOmzet = DebtPayment::sum('amount_paid');
-        $totalOmzet = $totalOrderOmzet + $totalDebtPaymentOmzet;
+
+        $totalOmzet = (float) $totalCashQrisOmzet + (float) $totalDebtDpOmzet + (float) $totalDebtPaymentOmzet;
 
         // Total Utang Aktif Sisa yang Belum Lunas
         $totalDebt = Debt::where('status', '!=', 'paid')->sum('remaining_debt');
 
-        // Ambil Transaksi POS Terbaru (Menyertakan paid_amount & change_amount untuk rincian tunai)
-        $orders = Order::with(['user', 'orderItems.product'])
+        // Rekap penjualan per produk - SEPANJANG MASA
+        $soldAllTimeByProduct = DB::table('order_items')
+            ->join('orders', 'order_items.order_id', '=', 'orders.id')
+            ->where('orders.status', '!=', 'cancelled')
+            ->select('order_items.product_id', DB::raw('SUM(order_items.quantity) as total_sold'))
+            ->groupBy('order_items.product_id')
+            ->pluck('total_sold', 'product_id');
+
+        // Rekap penjualan per produk - BULANAN (bulan berjalan)
+        $soldMonthlyByProduct = DB::table('order_items')
+            ->join('orders', 'order_items.order_id', '=', 'orders.id')
+            ->where('orders.status', '!=', 'cancelled')
+            ->whereBetween('orders.created_at', [$monthStart, $monthEnd])
+            ->select('order_items.product_id', DB::raw('SUM(order_items.quantity) as total_sold'))
+            ->groupBy('order_items.product_id')
+            ->pluck('total_sold', 'product_id');
+
+        $productsBase = Product::select('id', 'name', 'stock')->get();
+
+        $allTimeProducts = $productsBase->map(function ($product) use ($soldAllTimeByProduct) {
+            $item = clone $product;
+            $item->total_sold = (int) ($soldAllTimeByProduct[$product->id] ?? 0);
+            return $item;
+        });
+
+        $monthlyProducts = $productsBase->map(function ($product) use ($soldMonthlyByProduct) {
+            $item = clone $product;
+            $item->total_sold = (int) ($soldMonthlyByProduct[$product->id] ?? 0);
+            return $item;
+        });
+
+        // Sepanjang Masa: Terlaris & Kurang/Tidak Laris
+        $topProducts = $allTimeProducts
+            ->sortByDesc('total_sold')
+            ->take(5)
+            ->values();
+
+        $lowSellingProducts = $allTimeProducts
+            ->sortBy([
+                ['total_sold', 'asc'],
+                ['name', 'asc'],
+            ])
+            ->take(5)
+            ->values();
+
+        // Bulanan: Terlaris & Kurang/Tidak Laris
+        $monthlyTopProducts = $monthlyProducts
+            ->sortByDesc('total_sold')
+            ->take(5)
+            ->values();
+
+        $monthlyLowSellingProducts = $monthlyProducts
+            ->sortBy([
+                ['total_sold', 'asc'],
+                ['name', 'asc'],
+            ])
+            ->take(5)
+            ->values();
+
+        // Stok Kritis <= 6
+        $lowStockProducts = $allTimeProducts
+            ->filter(function ($product) {
+                return (int) $product->stock <= 6;
+            })
+            ->sortBy('stock')
+            ->values();
+
+        // Pelanggan Paling Sering Membeli (total_spent dihitung dari nominal yang sudah dibayarkan)
+        $topCustomers = Order::with(['user', 'cashier'])
+            ->where('status', '!=', 'cancelled')
+            ->get()
+            ->groupBy(function ($order) {
+                $name = trim((string) ($order->user->name ?? 'Pelanggan Umum'));
+                return strtolower($name !== '' ? $name : 'pelanggan umum');
+            })
+            ->map(function ($customerOrders) {
+                $firstOrder = $customerOrders->first();
+                $name = trim((string) ($firstOrder->user->name ?? 'Pelanggan Umum'));
+
+                // Untuk order non-debt yang lunas, gunakan total_amount; untuk order debt, gunakan paid_amount
+                $totalPaidSpent = (float) $customerOrders->sum(function ($order) {
+                    if (($order->payment_method ?? '') === 'debt') {
+                        return (float) ($order->paid_amount ?? 0);
+                    }
+                    return (float) ($order->total_amount ?? 0);
+                });
+
+                return [
+                    'name'        => $name !== '' ? $name : 'Pelanggan Umum',
+                    'order_count' => $customerOrders->count(),
+                    'total_spent' => $totalPaidSpent,
+                ];
+            })
+            ->sortByDesc('total_spent')
+            ->sortByDesc('order_count')
+            ->take(5)
+            ->values();
+
+        $orders = Order::with(['user', 'cashier', 'orderItems.product'])
             ->latest()
             ->take(10)
             ->get()
@@ -45,7 +165,6 @@ class OwnerController extends Controller
                 return $order;
             });
 
-        // Ambil Riwayat Pembayaran Utang Terbaru
         $payments = DebtPayment::with(['debt.customer'])
             ->latest()
             ->take(10)
@@ -56,12 +175,23 @@ class OwnerController extends Controller
                 return $payment;
             });
 
-        // Gabungkan dan urutkan berdasarkan waktu terbaru (ambil 10 teratas)
         $recentActivities = $orders->concat($payments)
             ->sortByDesc('activity_time')
-            ->take(10);
+            ->take(5)
+            ->values();
 
-        return view('owner.dashboard', compact('todayOmzet', 'totalOmzet', 'totalDebt', 'recentActivities'));
+        return view('owner.dashboard', compact(
+            'monthlyOmzet',
+            'totalOmzet',
+            'totalDebt',
+            'recentActivities',
+            'topProducts',
+            'lowSellingProducts',
+            'monthlyTopProducts',
+            'monthlyLowSellingProducts',
+            'lowStockProducts',
+            'topCustomers'
+        ));
     }
 
     public function reports(Request $request)
@@ -70,13 +200,12 @@ class OwnerController extends Controller
         $endDate = $request->input('end_date');
         $search = $request->input('search');
 
-        // 1. Query Transaksi Penjualan Utama (Orders)
-        $ordersQuery = Order::with(['user', 'orderItems.product']);
+        $ordersQuery = Order::with(['user', 'cashier', 'orderItems.product']);
 
         if ($startDate && $endDate) {
             $ordersQuery->whereBetween('created_at', [
                 Carbon::parse($startDate)->startOfDay(),
-                Carbon::parse($endDate)->endOfDay()
+                Carbon::parse($endDate)->endOfDay(),
             ]);
         }
 
@@ -86,17 +215,19 @@ class OwnerController extends Controller
                   ->orWhere('payment_method', 'like', "%{$search}%")
                   ->orWhereHas('user', function ($userQuery) use ($search) {
                       $userQuery->where('name', 'like', "%{$search}%");
+                  })
+                  ->orWhereHas('cashier', function ($cashierQuery) use ($search) {
+                      $cashierQuery->where('name', 'like', "%{$search}%");
                   });
             });
         }
 
-        // 2. Query Riwayat Pembayaran Utang (Debt Payments)
         $paymentsQuery = DebtPayment::with(['debt.customer']);
 
         if ($startDate && $endDate) {
             $paymentsQuery->whereBetween('created_at', [
                 Carbon::parse($startDate)->startOfDay(),
-                Carbon::parse($endDate)->endOfDay()
+                Carbon::parse($endDate)->endOfDay(),
             ]);
         }
 
@@ -106,13 +237,22 @@ class OwnerController extends Controller
             });
         }
 
-        // 3. Perhitungan Metrik Keuangan Akurat (Menggunakan total_amount untuk penjualan bersih)
-        $totalReportOmzet = (clone $ordersQuery)->where('status', '!=', 'cancelled')->sum('total_amount')
-                          + (clone $paymentsQuery)->sum('amount_paid');
-        
+        // Omzet masuk riil: order cash/qris + DP/bayar awal order debt + cicilan utang
+        $cashQrisOmzet = (clone $ordersQuery)
+            ->where('status', '!=', 'cancelled')
+            ->where('payment_method', '!=', 'debt')
+            ->sum('total_amount');
+
+        $debtDpOmzet = (clone $ordersQuery)
+            ->where('status', '!=', 'cancelled')
+            ->where('payment_method', 'debt')
+            ->sum('paid_amount');
+
+        $installmentOmzet = (clone $paymentsQuery)->sum('amount_paid');
+
+        $totalReportOmzet = (float) $cashQrisOmzet + (float) $debtDpOmzet + (float) $installmentOmzet;
         $totalReportTransactions = (clone $ordersQuery)->count() + (clone $paymentsQuery)->count();
 
-        // Total Utang Aktif diambil langsung dari Sisa Utang di Tabel Debts
         $debtsQuery = Debt::where('status', '!=', 'paid');
         if ($search) {
             $debtsQuery->whereHas('customer', function ($q) use ($search) {
@@ -121,7 +261,6 @@ class OwnerController extends Controller
         }
         $totalReportDebt = $debtsQuery->sum('remaining_debt');
 
-        // 4. Ambil data gabungan transaksi & pembayaran cicilan (Paginate)
         $allOrders = $ordersQuery->latest()->paginate(15)->withQueryString();
         $recentPayments = $paymentsQuery->latest()->get();
 

@@ -9,7 +9,12 @@ class Category extends Model
 {
     use HasFactory;
 
+    // Konfigurasi ID String (VARCHAR)
+    public $incrementing = false;
+    protected $keyType = 'string';
+
     protected $fillable = [
+        'id',
         'name', 
         'slug'
     ];

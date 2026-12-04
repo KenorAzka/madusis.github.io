@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -10,7 +11,12 @@ class User extends Authenticatable implements MustVerifyEmail
 {
     use HasFactory, Notifiable;
 
+    // Konfigurasi ID String (VARCHAR)
+    public $incrementing = false;
+    protected $keyType = 'string';
+
     protected $fillable = [
+        'id',
         'name',
         'email',
         'phone',
@@ -29,9 +35,9 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-            'buyer_level' => 'integer',
-            'is_debt_allowed' => 'boolean',
+            'password'          => 'hashed',
+            'buyer_level'       => 'integer',
+            'is_debt_allowed'   => 'boolean',
         ];
     }
 
@@ -48,11 +54,9 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function getBuyerLevelAttribute()
     {
-        // Hitung total akumulasi belanja dan jumlah transaksi pelanggan
         $totalSpent = $this->orders()->sum('total_amount');
         $orderCount = $this->orders()->count();
 
-        // Syarat Level 2: Minimal 5 kali transaksi ATAU total belanja >= Rp 200.000
         if ($orderCount >= 5 || $totalSpent >= 200000) {
             return 2;
         }

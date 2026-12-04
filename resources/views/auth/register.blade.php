@@ -1,212 +1,471 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Madusis - Daftar Akun</title>
-    <link rel="icon" href="{{ asset('images/logo2.svg') }}" type="image/png">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="{{ asset('css/login-swirl.css') }}">
-</head>
-<body>
-    <!-- Canvas Simulasi Fisika Air -->
-    <canvas id="water-canvas"></canvas>
-    
-    <!-- Top Navbar -->
-    <div class="top-navbar">
-        <a href="#" class="brand-logo">
-            <i class="fa-solid fa-store"></i> MADUSIS
-        </a>
-        <a href="{{ route('login') }}" class="menu-btn">
-            <i class="fa-solid fa-arrow-left"></i> KEMBALI
-        </a>
+@extends('layouts.auth')
+
+@section('title', 'Madusis — Registrasi Akun Pelanggan')
+@section('mobile_subtitle', 'Customer Catalog & Member Portal')
+
+@push('styles')
+<style>
+    .stepper-bar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .step-pill {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 9px 12px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        color: #94a3b8;
+        font-size: 11.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-align: left;
+    }
+
+    .step-pill.is-active {
+        background: rgba(2, 132, 199, 0.16);
+        border-color: rgba(56, 189, 248, 0.45);
+        color: #f8fafc;
+    }
+
+    .step-pill.is-done {
+        border-color: rgba(52, 211, 153, 0.35);
+        color: #a7f3d0;
+    }
+
+    .step-badge {
+        width: 22px;
+        height: 22px;
+        border-radius: 7px;
+        background: rgba(148, 163, 184, 0.16);
+        color: #cbd5e1;
+        font-size: 11px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .step-pill.is-active .step-badge {
+        background: linear-gradient(135deg, #0369a1 0%, #38bdf8 100%);
+        color: #ffffff;
+    }
+
+    .step-pill.is-done .step-badge {
+        background: rgba(16, 185, 129, 0.22);
+        color: #6ee7b7;
+    }
+
+    .step-panel {
+        display: none;
+        animation: fadeStep 0.25s ease;
+    }
+
+    .step-panel.is-active {
+        display: block;
+    }
+
+    @keyframes fadeStep {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    .btn-secondary-step {
+        min-height: 46px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        background: rgba(255, 255, 255, 0.04);
+        color: #e2e8f0;
+        font-family: 'Poppins', sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+    }
+
+    .btn-secondary-step:hover {
+        background: rgba(255, 255, 255, 0.09);
+        border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .step-hint-error {
+        display: none;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+        padding: 9px 12px;
+        border-radius: 10px;
+        background: rgba(239, 68, 68, 0.14);
+        border: 1px solid rgba(248, 113, 113, 0.35);
+        color: #fecaca;
+        font-size: 11.5px;
+    }
+</style>
+@endpush
+
+@section('brand_panel')
+<div>
+    <div class="brand-header">
+        <div class="brand-icon"><i class="fa-solid fa-store"></i></div>
+        <div>
+            <div class="brand-title">MADUSIS</div>
+            <div class="brand-subtitle">Customer Catalog &amp; Member Portal</div>
+        </div>
     </div>
 
-    <!-- Register Card (Melebar ke samping dengan Grid 2 Kolom) -->
-    <div class="login-card" style="max-width: 650px;">
-        <div class="login-header">
-            <h2>DAFTAR AKUN</h2>
-            <p>Buat akun customer untuk memesan dari rumah</p>
+    <div style="margin-top: 22px;">
+        <h1 style="font-size: 22px; font-weight: 700; line-height: 1.35; margin-bottom: 8px;">Cek Ketersediaan Produk Sebelum ke Toko</h1>
+        <p style="font-size: 12px; line-height: 1.6; color: var(--text-muted);">Daftar akun pelanggan untuk memantau ketersediaan barang toko secara langsung serta melihat riwayat transaksi dan kasbon Anda.</p>
+    </div>
+
+    <div style="margin-top: 18px; background: var(--surface-elevated); border: 1px solid rgba(56, 189, 248, 0.22); border-radius: 16px; padding: 14px 15px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;font-size:11px;font-weight:600;color:#e0f2fe;">
+            <span><i class="fa-solid fa-boxes-stacked" style="color:#38bdf8;margin-right:6px;"></i>Pratinjau Katalog Live</span>
+            <span style="font-size:10px;color:#7dd3fc;">Read-Only</span>
+        </div>
+        <input type="text" id="miniCatalogFilter" placeholder="Cari barang (Beras, Minyak, Gula)..."
+            oninput="filterMiniCatalog(this.value)"
+            style="width:100%;min-height:36px;padding:7px 10px;border-radius:9px;border:1px solid rgba(148,163,184,0.2);background:rgba(6,13,25,0.65);color:#f8fafc;font-family:'Poppins',sans-serif;font-size:11px;outline:none;margin-bottom:8px;">
+        <div id="miniProductList" style="display:flex;flex-direction:column;gap:6px;">
+            <div class="mini-product-item" data-name="beras premium 5kg" style="display:flex;align-items:center;justify-content:space-between;padding:6px 9px;border-radius:8px;background:rgba(255,255,255,0.03);font-size:11px;color:#cbd5e1;">
+                <span>Beras Premium 5kg</span>
+                <span style="font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:6px;background:rgba(16,185,129,0.16);color:#6ee7b7;">Tersedia</span>
+            </div>
+            <div class="mini-product-item" data-name="minyak goreng 2l" style="display:flex;align-items:center;justify-content:space-between;padding:6px 9px;border-radius:8px;background:rgba(255,255,255,0.03);font-size:11px;color:#cbd5e1;">
+                <span>Minyak Goreng 2L</span>
+                <span style="font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:6px;background:rgba(16,185,129,0.16);color:#6ee7b7;">Tersedia</span>
+            </div>
+            <div class="mini-product-item" data-name="gula pasir 1kg" style="display:flex;align-items:center;justify-content:space-between;padding:6px 9px;border-radius:8px;background:rgba(255,255,255,0.03);font-size:11px;color:#cbd5e1;">
+                <span>Gula Pasir 1kg</span>
+                <span style="font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:6px;background:rgba(16,185,129,0.16);color:#6ee7b7;">Tersedia</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="brand-footer">
+    <span>&copy; {{ date('Y') }} Madusis POS</span>
+    <span>Data Terlindungi</span>
+</div>
+@endsection
+
+@section('content')
+<div class="form-header" style="margin-bottom: 14px;">
+    <h2>Buat Akun Pelanggan</h2>
+    <p id="stepSubtitle">Langkah 1 dari 2 — Lengkapi identitas dasar Anda</p>
+</div>
+
+<div class="stepper-bar" role="tablist">
+    <button type="button" class="step-pill is-active" id="stepPill1" onclick="goToStep(1)">
+        <span class="step-badge">1</span>
+        <span>Identitas</span>
+    </button>
+    <button type="button" class="step-pill" id="stepPill2" onclick="handleStep2PillClick()">
+        <span class="step-badge">2</span>
+        <span>Password</span>
+    </button>
+</div>
+
+@if ($errors->any())
+    <div class="alert-danger">
+        <i class="fa-solid fa-circle-exclamation" style="margin-top:2px;"></i>
+        <span>{{ $errors->first() }}</span>
+    </div>
+@endif
+
+<div id="stepClientError" class="step-hint-error">
+    <i class="fa-solid fa-circle-info"></i>
+    <span id="stepClientErrorText"></span>
+</div>
+
+<form method="POST" action="{{ route('register') }}" id="registerForm">
+    @csrf
+
+    <!-- STEP 1: IDENTITAS -->
+    <div class="step-panel is-active" id="stepPanel1">
+        <div class="form-group" style="margin-bottom: 14px;">
+            <label for="name">Nama Lengkap</label>
+            <div class="input-wrapper">
+                <i class="fa-regular fa-user input-icon-left"></i>
+                <input id="name" type="text" class="form-control no-toggle" name="name"
+                    value="{{ old('name') }}" placeholder="Masukkan nama lengkap Anda" required autofocus>
+            </div>
         </div>
 
-        @if ($errors->any())
-            <div class="alert-danger" style="grid-column: span 2;">
-                <i class="fa-solid fa-circle-exclamation me-1"></i>
-                {{ $errors->first() }}
+        <div class="form-group" style="margin-bottom: 14px;">
+            <label for="email">
+                <span>Alamat Email</span>
+                <span class="label-hint">Verifikasi</span>
+            </label>
+            <div class="input-wrapper">
+                <i class="fa-regular fa-envelope input-icon-left"></i>
+                <input id="email" type="email" class="form-control no-toggle" name="email"
+                    value="{{ old('email') }}" placeholder="nama@email.com" required>
             </div>
-        @endif
+        </div>
 
-        <!-- Form Grid 2 Kolom Menyamping -->
-        <form method="POST" action="{{ route('register') }}" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: left;">
-            @csrf
-            
-            <!-- Nama Lengkap (Full Width) -->
-            <div class="form-group" style="grid-column: span 2; margin-bottom: 0;">
-                <label for="name">Nama Lengkap</label>
-                <div class="input-wrapper">
-                    <input id="name" type="text" class="form-control" name="name" value="{{ old('name') }}" placeholder="Masukkan nama lengkap" required autofocus>
-                </div>
+        <div class="form-group" style="margin-bottom: 6px;">
+            <label for="phone">
+                <span>No. WhatsApp</span>
+                <span class="label-hint" id="phoneCounter">0 digit</span>
+            </label>
+            <div class="input-wrapper">
+                <i class="fa-brands fa-whatsapp input-icon-left"></i>
+                <input id="phone" type="text" class="form-control no-toggle" name="phone"
+                    value="{{ old('phone') }}" placeholder="08xxxxxxxxxx" required oninput="formatPhoneInput(this)">
+            </div>
+        </div>
+
+        <div class="step-actions">
+            <button type="button" class="btn-submit" onclick="goToStep(2)">
+                <span>Lanjut ke Password</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- STEP 2: PASSWORD -->
+    <div class="step-panel" id="stepPanel2">
+        <div class="form-group" style="margin-bottom: 14px;">
+            <label for="password">Password</label>
+            <div class="input-wrapper">
+                <i class="fa-solid fa-lock input-icon-left"></i>
+                <input id="password" type="password" class="form-control" name="password"
+                    placeholder="Minimal 6 karakter" required oninput="validatePassword(this.value); checkPasswordMatch();">
+                <i class="fa-regular fa-eye toggle-password" onclick="togglePasswordVisibility('password', this)"></i>
             </div>
 
-            <!-- Email -->
-            <div class="form-group" style="margin-bottom: 0;">
-                <label for="email">Email (Untuk Verifikasi)</label>
-                <div class="input-wrapper">
-                    <input id="email" type="email" class="form-control" name="email" value="{{ old('email') }}" placeholder="nama@email.com" required>
+            <div style="margin-top:8px;padding:10px 12px;border-radius:11px;background:rgba(2,6,23,0.42);border:1px solid rgba(148,163,184,0.14);">
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:#94a3b8;margin-bottom:6px;">
+                    <span>Kekuatan Password</span>
+                    <strong id="strengthLabel" style="color:#fca5a5;">Lemah</strong>
                 </div>
-            </div>
-
-            <!-- No WhatsApp -->
-            <div class="form-group" style="margin-bottom: 0;">
-                <label for="phone">No. WhatsApp</label>
-                <div class="input-wrapper">
-                    <input id="phone" type="text" class="form-control" name="phone" value="{{ old('phone') }}" placeholder="08xxxxxxxxxx" required>
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px;">
+                    <div id="bar1" style="height:4px;border-radius:999px;background:rgba(148,163,184,0.22);transition:background 0.25s ease;"></div>
+                    <div id="bar2" style="height:4px;border-radius:999px;background:rgba(148,163,184,0.22);transition:background 0.25s ease;"></div>
+                    <div id="bar3" style="height:4px;border-radius:999px;background:rgba(148,163,184,0.22);transition:background 0.25s ease;"></div>
+                    <div id="bar4" style="height:4px;border-radius:999px;background:rgba(148,163,184,0.22);transition:background 0.25s ease;"></div>
                 </div>
-            </div>
-
-            <div class="form-group" style="margin-bottom: 0;">
-                <label for="password">Password</label>
-                <div class="input-wrapper">
-                    <input id="password" type="password" class="form-control" name="password" placeholder="Min. 6 karakter (A-Z, a-z, 0-9)" required oninput="validatePassword(this.value)">
-                    <i class="fa-regular fa-eye toggle-password" onclick="togglePasswordVisibility('password', this)"></i>
-                </div>
-                <!-- Keterangan Syarat Password di Bawah Input -->
-                <ul id="password-requirements" style="list-style: none; font-size: 10px; color: rgba(255, 255, 255, 0.7); margin-top: 6px; padding-left: 5px; line-height: 1.4;">
-                    <li id="length" style="color: #fca5a5;"><i class="fa-solid fa-circle-xmark"></i> Minimal 6 karakter</li>
-                    <li id="letter" style="color: #fca5a5;"><i class="fa-solid fa-circle-xmark"></i> Ada huruf besar & kecil</li>
-                    <li id="number" style="color: #fca5a5;"><i class="fa-solid fa-circle-xmark"></i> Ada angka atau simbol</li>
+                <ul id="password-requirements" style="list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:10.5px;">
+                    <li id="length" style="display:flex;align-items:center;gap:6px;color:#fca5a5;"><i class="fa-solid fa-circle-xmark"></i><span>Min. 6 karakter</span></li>
+                    <li id="letter" style="display:flex;align-items:center;gap:6px;color:#fca5a5;"><i class="fa-solid fa-circle-xmark"></i><span>Huruf besar &amp; kecil</span></li>
+                    <li id="number" style="display:flex;align-items:center;gap:6px;color:#fca5a5;"><i class="fa-solid fa-circle-xmark"></i><span>Angka (0-9)</span></li>
+                    <li id="symbol" style="display:flex;align-items:center;gap:6px;color:#fca5a5;"><i class="fa-solid fa-circle-xmark"></i><span>Simbol (!@#$%^&amp;*)</span></li>
                 </ul>
             </div>
+        </div>
 
-            <!-- Konfirmasi Password -->
-            <div class="form-group" style="margin-bottom: 0;">
-                <label for="password_confirmation">Konfirmasi Password</label>
-                <div class="input-wrapper">
-                    <input id="password_confirmation" type="password" class="form-control" name="password_confirmation" placeholder="Ulangi password" required>
-                    <i class="fa-regular fa-eye toggle-password" onclick="togglePasswordVisibility('password_confirmation', this)"></i>
-                </div>
+        <div class="form-group" style="margin-bottom: 6px;">
+            <label for="password_confirmation">Konfirmasi Password</label>
+            <div class="input-wrapper">
+                <i class="fa-solid fa-shield-check input-icon-left"></i>
+                <input id="password_confirmation" type="password" class="form-control"
+                    name="password_confirmation" placeholder="Ulangi password" required oninput="checkPasswordMatch()">
+                <i class="fa-regular fa-eye toggle-password" onclick="togglePasswordVisibility('password_confirmation', this)"></i>
             </div>
-
-            <!-- Tombol Submit (Full Width) -->
-            <div style="grid-column: span 2; margin-top: 10px;">
-                <button type="submit" class="btn-submit">
-                    Daftar Sekarang
-                </button>
+            <div id="matchStatus" style="margin-top:8px;padding:9px 11px;border-radius:11px;background:rgba(2,6,23,0.35);border:1px solid rgba(148,163,184,0.12);font-size:11px;display:flex;align-items:center;gap:7px;color:#94a3b8;">
+                <i class="fa-regular fa-circle-dot"></i>
+                <span>Ketik ulang password untuk memastikan cocok.</span>
             </div>
-        </form>
+        </div>
 
-        <!-- Footer Link -->
-        <div class="register-footer" style="margin-top: 20px;">
-            Sudah punya akun? <a href="{{ route('login') }}">Login di sini</a>
+        <div class="step-actions">
+            <button type="button" class="btn-secondary-step" onclick="goToStep(1)">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Kembali</span>
+            </button>
+            <button type="submit" class="btn-submit" id="registerSubmitBtn" style="flex:1;">
+                <i class="fa-solid fa-user-plus" id="registerBtnIcon"></i>
+                <span id="registerBtnText">Daftar Akun</span>
+            </button>
         </div>
     </div>
+</form>
 
-    <script>
-        function togglePasswordVisibility(fieldId, iconElement) {
-            const passwordInput = document.getElementById(fieldId);
-            if (passwordInput.type === 'password') {
-                passwordInput.type = 'text';
-                iconElement.classList.remove('fa-eye');
-                iconElement.classList.add('fa-eye-slash');
-            } else {
-                passwordInput.type = 'password';
-                iconElement.classList.remove('fa-eye-slash');
-                iconElement.classList.add('fa-eye');
-            }
-        }
-    function validatePassword(password) {
-        const lengthItem = document.getElementById('length');
-        const letterItem = document.getElementById('letter');
-        const numberItem = document.getElementById('number');
+<div class="auth-footer">
+    Sudah memiliki akun?
+    <a href="{{ route('login') }}">Masuk di sini</a>
+</div>
+@endsection
 
-        // Cek Panjang Min 6
-        if (password.length >= 6) {
-            lengthItem.style.color = '#86efac'; // Hijau
-            lengthItem.innerHTML = '<i class="fa-solid fa-circle-check"></i> Minimal 6 karakter';
-        } else {
-            lengthItem.style.color = '#fca5a5'; // Merah
-            lengthItem.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Minimal 6 karakter';
-        }
+@push('scripts')
+<script>
+    bindSubmitLoading('registerForm', 'registerSubmitBtn', 'registerBtnIcon', 'registerBtnText', 'Mendaftarkan akun...');
 
-        // Cek Huruf Besar & Kecil
-        if (/(?=.*[a-z])(?=.*[A-Z])/.test(password)) {
-            letterItem.style.color = '#86efac';
-            letterItem.innerHTML = '<i class="fa-solid fa-circle-check"></i> Ada huruf besar & kecil';
-        } else {
-            letterItem.style.color = '#fca5a5';
-            letterItem.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Ada huruf besar & kecil';
-        }
-
-        // Cek Angka atau Simbol
-        if (/(?=.*\d|.*[@$!%*#?&])/.test(password)) {
-            numberItem.style.color = '#86efac';
-            numberItem.innerHTML = '<i class="fa-solid fa-circle-check"></i> Ada angka atau simbol';
-        } else {
-            numberItem.style.color = '#fca5a5';
-            numberItem.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Ada angka atau simbol';
+    function showStepError(msg) {
+        const box = document.getElementById('stepClientError');
+        const text = document.getElementById('stepClientErrorText');
+        if (box && text) {
+            text.textContent = msg;
+            box.style.display = 'flex';
         }
     }
 
-        // Script Simulasi Fisika Air
-        const canvas = document.getElementById('water-canvas');
-        const ctx = canvas.getContext('2d');
-        let width, height, cols, rows, buffer1, buffer2;
-        let damping = 0.985;
-        function initWaterGrid() {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-            cols = Math.floor(width / 15);
-            rows = Math.floor(height / 15);
-            buffer1 = Array(cols).fill(0).map(() => Array(rows).fill(0));
-            buffer2 = Array(cols).fill(0).map(() => Array(rows).fill(0));
+    function clearStepError() {
+        const box = document.getElementById('stepClientError');
+        if (box) box.style.display = 'none';
+    }
+
+    function validateStep1() {
+        const nameEl = document.getElementById('name');
+        const emailEl = document.getElementById('email');
+        const phoneEl = document.getElementById('phone');
+
+        const name = (nameEl?.value || '').trim();
+        const email = (emailEl?.value || '').trim();
+        const phone = (phoneEl?.value || '').replace(/\D/g, '');
+
+        if (!name) {
+            showStepError('Nama lengkap wajib diisi sebelum lanjut.');
+            nameEl?.focus();
+            return false;
         }
-        window.addEventListener('resize', initWaterGrid);
-        initWaterGrid();
-        window.addEventListener('mousemove', function(e) {
-            let cx = Math.floor((e.clientX / width) * cols);
-            let cy = Math.floor((e.clientY / height) * rows);
-            if (cx > 0 && cx < cols - 1 && cy > 0 && cy < rows - 1) {
-                buffer1[cx][cy] = 500;
-            }
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            showStepError('Masukkan alamat email yang valid.');
+            emailEl?.focus();
+            return false;
+        }
+        if (phone.length < 9) {
+            showStepError('No. WhatsApp minimal 9 digit.');
+            phoneEl?.focus();
+            return false;
+        }
+
+        clearStepError();
+        return true;
+    }
+
+    function goToStep(stepNumber) {
+        if (stepNumber === 2 && !validateStep1()) {
+            return;
+        }
+
+        clearStepError();
+        const panel1 = document.getElementById('stepPanel1');
+        const panel2 = document.getElementById('stepPanel2');
+        const pill1 = document.getElementById('stepPill1');
+        const pill2 = document.getElementById('stepPill2');
+        const subtitle = document.getElementById('stepSubtitle');
+
+        if (stepNumber === 1) {
+            panel1?.classList.add('is-active');
+            panel2?.classList.remove('is-active');
+            pill1?.classList.add('is-active');
+            pill2?.classList.remove('is-active');
+            if (subtitle) subtitle.textContent = 'Langkah 1 dari 2 — Lengkapi identitas dasar Anda';
+            document.getElementById('name')?.focus();
+        } else {
+            panel1?.classList.remove('is-active');
+            panel2?.classList.add('is-active');
+            pill1?.classList.remove('is-active');
+            pill1?.classList.add('is-done');
+            pill2?.classList.add('is-active');
+            if (subtitle) subtitle.textContent = 'Langkah 2 dari 2 — Atur password akun Anda';
+            document.getElementById('password')?.focus();
+        }
+    }
+
+    function handleStep2PillClick() {
+        goToStep(2);
+    }
+
+    function filterMiniCatalog(keyword) {
+        const q = (keyword || '').toLowerCase().trim();
+        document.querySelectorAll('#miniProductList .mini-product-item').forEach((item) => {
+            const name = item.getAttribute('data-name') || '';
+            item.style.display = name.includes(q) ? 'flex' : 'none';
         });
-        function computeWaterPhysics() {
-            for (let x = 1; x < cols - 1; x++) {
-                for (let y = 1; y < rows - 1; y++) {
-                    buffer2[x][y] = (buffer1[x - 1][y] + buffer1[x + 1][y] + buffer1[x][y - 1] + buffer1[x][y + 1]) / 2 - buffer2[x][y];
-                    buffer2[x][y] *= damping;
-                }
-            }
-            let temp = buffer1; buffer1 = buffer2; buffer2 = temp;
+    }
+
+    function setReqItem(el, ok, labelText) {
+        if (!el) return;
+        el.style.color = ok ? '#86efac' : '#fca5a5';
+        el.innerHTML = `<i class="fa-solid ${ok ? 'fa-circle-check' : 'fa-circle-xmark'}"></i><span>${labelText}</span>`;
+    }
+
+    function validatePassword(password) {
+        const hasLength = password.length >= 6;
+        const hasLetter = /(?=.*[a-z])(?=.*[A-Z])/.test(password);
+        const hasNumber = /\d/.test(password);
+        const hasSymbol = /[^A-Za-z0-9\s]/.test(password);
+
+        setReqItem(document.getElementById('length'), hasLength, 'Min. 6 karakter');
+        setReqItem(document.getElementById('letter'), hasLetter, 'Huruf besar & kecil');
+        setReqItem(document.getElementById('number'), hasNumber, 'Angka (0-9)');
+        setReqItem(document.getElementById('symbol'), hasSymbol, 'Simbol (!@#$%^&*)');
+
+        const score = [hasLength, hasLetter, hasNumber, hasSymbol].filter(Boolean).length;
+        const palette = score === 4
+            ? { color: '#4ade80', text: 'Sangat Kuat' }
+            : score === 3
+                ? { color: '#38bdf8', text: 'Kuat' }
+                : score === 2
+                    ? { color: '#facc15', text: 'Sedang' }
+                    : { color: '#f87171', text: 'Lemah' };
+
+        [1, 2, 3, 4].forEach((n, idx) => {
+            const bar = document.getElementById(`bar${n}`);
+            if (bar) bar.style.background = idx < score ? palette.color : 'rgba(148, 163, 184, 0.22)';
+        });
+
+        const labelEl = document.getElementById('strengthLabel');
+        if (labelEl) {
+            labelEl.textContent = password.length === 0 ? 'Lemah' : palette.text;
+            labelEl.style.color = password.length === 0 ? '#fca5a5' : palette.color;
         }
-        function drawWater() {
-            computeWaterPhysics();
-            let bgGrad = ctx.createLinearGradient(0, 0, width, height);
-            bgGrad.addColorStop(0, '#050b14');
-            bgGrad.addColorStop(0.5, '#0f1c2e');
-            bgGrad.addColorStop(1, '#1c2a3a');
-            ctx.fillStyle = bgGrad;
-            ctx.fillRect(0, 0, width, height);
-            
-            let cellW = width / cols;
-            let cellH = height / rows;
-            ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
-            for (let x = 1; x < cols - 1; x++) {
-                for (let y = 1; y < rows - 1; y++) {
-                    let val = buffer1[x][y];
-                    if (val > 0.5) {
-                        let px = x * cellW;
-                        let py = y * cellH;
-                        let size = Math.min(Math.abs(val) * 0.05, cellW * 1.5);
-                        ctx.beginPath();
-                        ctx.arc(px, py, size, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-                }
-            }
-            requestAnimationFrame(drawWater);
+    }
+
+    function checkPasswordMatch() {
+        const pass = document.getElementById('password')?.value || '';
+        const confirm = document.getElementById('password_confirmation')?.value || '';
+        const statusEl = document.getElementById('matchStatus');
+        if (!statusEl) return;
+
+        if (!confirm) {
+            statusEl.style.color = '#94a3b8';
+            statusEl.innerHTML = '<i class="fa-regular fa-circle-dot"></i><span>Ketik ulang password untuk memastikan cocok.</span>';
+            return;
         }
-        drawWater();
-    </script>
-</body>
-</html>
+        if (pass === confirm) {
+            statusEl.style.color = '#86efac';
+            statusEl.innerHTML = '<i class="fa-solid fa-circle-check"></i><span>Password cocok</span>';
+        } else {
+            statusEl.style.color = '#fca5a5';
+            statusEl.innerHTML = '<i class="fa-solid fa-circle-xmark"></i><span>Konfirmasi password belum sama</span>';
+        }
+    }
+
+    function formatPhoneInput(inputEl) {
+        const digitsOnly = (inputEl.value || '').replace(/\D/g, '').slice(0, 15);
+        inputEl.value = digitsOnly;
+        const counter = document.getElementById('phoneCounter');
+        if (counter) counter.textContent = `${digitsOnly.length} digit`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const passInput = document.getElementById('password');
+        const phoneInput = document.getElementById('phone');
+        if (passInput && passInput.value) { validatePassword(passInput.value); checkPasswordMatch(); }
+        if (phoneInput && phoneInput.value) { formatPhoneInput(phoneInput); }
+    });
+</script>
+@endpush
