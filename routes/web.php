@@ -129,6 +129,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/catalog', [CustomerController::class, 'catalog'])->name('customer.catalog');
     Route::get('/my-debts', [CustomerController::class, 'myDebts'])->name('customer.debts');
+    Route::get('/my-account', [CustomerController::class, 'account'])->name('customer.account');
+    Route::put('/my-account/profile', [CustomerController::class, 'updateProfile'])->name('customer.account.update');
+    Route::put('/my-account/password', [CustomerController::class, 'updatePassword'])->name('customer.account.password');
     Route::post('/cashier/orders/{id}/void', [CashierController::class, 'voidOrder'])->name('cashier.orders.void');
 
     // Ringkasan Shift Kasir
@@ -143,6 +146,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/products/create', [AdminController::class, 'createProduct'])->name('admin.products.create');
         Route::get('/products/{id}/edit', [AdminController::class, 'editProduct'])->name('admin.products.edit');
         Route::delete('/admin/products/{id}', [CashierController::class, 'deleteProduct'])->name('admin.products.destroy');
+        Route::get('/categories/create', [AdminController::class, 'createCategory'])->name('admin.categories.create');
+        Route::post('/categories', [AdminController::class, 'storeCategory'])->name('admin.categories.store');
+        Route::put('/categories/{id}', [AdminController::class, 'updateCategory'])->name('admin.categories.update');
+        Route::delete('/categories/{id}', [AdminController::class, 'destroyCategory'])->name('admin.categories.destroy');
     });
 
     // 3. AKSES KHUSUS OWNER

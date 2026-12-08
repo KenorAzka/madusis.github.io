@@ -527,12 +527,20 @@
             @endif
 
             @if($userRole === 'admin')
-                <a href="{{ route('admin.dashboard') }}" class="dock-item {{ request()->routeIs('admin.*') ? 'active' : '' }}">
+                <a href="{{ route('admin.dashboard') }}" class="dock-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
                     <div class="dock-dot"></div>
                     <div class="dock-icon">
                         <i class="fa-solid fa-gauge-high"></i>
                     </div>
                     <span class="dock-tooltip">Dashboard Admin</span>
+                </a>
+
+                <a href="{{ route('admin.categories.create') }}" class="dock-item {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}">
+                    <div class="dock-dot"></div>
+                    <div class="dock-icon">
+                        <i class="fa-solid fa-tags"></i>
+                    </div>
+                    <span class="dock-tooltip">Tambah Kategori</span>
                 </a>
             @endif
 
