@@ -7,6 +7,7 @@
         flex: 1;
         height: 100%;
         width: 100%;
+        min-width: 0;
         padding: 22px 26px;
         background:
             radial-gradient(circle at top right, rgba(2, 132, 199, 0.08), transparent 42%),
@@ -28,6 +29,7 @@
         flex-wrap: wrap;
         gap: 12px;
         flex-shrink: 0;
+        min-width: 0;
     }
     .csh-header-actions {
         display: flex;
@@ -69,6 +71,7 @@
     .kpi-collapsible-wrapper {
         display: block;
         flex-shrink: 0;
+        min-width: 0;
     }
     .kpi-collapsible-inner {
         padding: 2px 0 4px 0;
@@ -102,6 +105,7 @@
         flex-direction: column;
         justify-content: space-between;
         min-height: 108px;
+        min-width: 0;
         transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
     .kpi-gradient-card:hover {
@@ -175,6 +179,7 @@
     .csh-history-card {
         flex: 1;
         width: 100%;
+        min-width: 0;
         background: #ffffff;
         border-radius: 16px;
         border: 1px solid rgba(226, 232, 240, 0.95);
@@ -196,6 +201,7 @@
         border-bottom: 1px solid #f1f5f9;
         padding-bottom: 12px;
         flex-shrink: 0;
+        min-width: 0;
     }
     .csh-history-title-wrap {
         display: flex;
@@ -220,6 +226,7 @@
         align-items: center;
         gap: 8px;
         flex-wrap: wrap;
+        min-width: 0;
     }
     .csh-filter-input,
     .csh-filter-select {
@@ -249,6 +256,11 @@
         flex-direction: column;
         gap: 10px;
         flex-shrink: 0;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        overflow: hidden;
         transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
     }
     .csh-order-item:hover {
@@ -262,6 +274,7 @@
         align-items: center;
         flex-wrap: wrap;
         gap: 10px;
+        min-width: 0;
     }
     .csh-order-meta {
         display: flex;
@@ -269,12 +282,14 @@
         flex-wrap: wrap;
         gap: 8px;
         min-width: 0;
+        max-width: 100%;
     }
     .csh-order-actions {
         display: flex;
         align-items: center;
         flex-wrap: wrap;
         gap: 10px;
+        min-width: 0;
     }
     .csh-order-total-box {
         text-align: right;
@@ -285,17 +300,43 @@
         border: 1px solid #e2e8f0;
         border-radius: 10px;
         padding: 9px 12px;
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+    .csh-items-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
     }
     .csh-item-chip {
-        font-size: 10.5px;
+        font-size: 11px;
         background: #f8fafc;
         color: #334155;
-        padding: 4px 9px;
+        padding: 6px 10px;
         border-radius: 8px;
         border: 1px solid #e2e8f0;
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+    .csh-item-name {
+        min-width: 0;
+        flex: 1;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        line-height: 1.35;
+    }
+    .csh-item-price {
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-weight: 700;
+        color: #0f172a;
     }
     .csh-cash-info {
         font-size: 11px;
@@ -358,7 +399,10 @@
     /* Styling Custom Scrollbar */
     .custom-scroll {
         overflow-y: auto;
+        overflow-x: hidden;
         padding-right: 5px;
+        min-width: 0;
+        -webkit-overflow-scrolling: touch;
     }
     .custom-scroll::-webkit-scrollbar {
         width: 6px;
@@ -409,18 +453,20 @@
         margin: 12px 0;
     }
 
-    /* Mode Mobile (<= 768px): KPI tersembunyi default & tombol toggle aktif */
+    /* Mode Mobile (<= 768px): KPI tersembunyi default, card tidak tembus, scroll aktif */
     @media (max-width: 768px) {
         .csh-summary-wrap {
             height: auto;
-            min-height: 100%;
-            overflow-y: auto;
-            padding: 14px 12px 24px;
-            gap: 12px;
+            min-height: 100dvh;
+            overflow: visible;
+            padding: 12px 10px 28px;
+            gap: 10px;
         }
         .csh-summary-header {
             padding: 12px 14px;
             border-radius: 14px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
         }
         .csh-kpi-toggle-btn {
             background: #ffffff;
@@ -448,11 +494,11 @@
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 8px;
             background: #ffffff;
             border: 1px dashed #cbd5e1;
             border-radius: 14px;
-            padding: 10px 14px;
+            padding: 10px 12px;
             flex-shrink: 0;
         }
         .csh-kpi-collapsed-bar.is-hidden {
@@ -462,19 +508,21 @@
             display: flex;
             align-items: center;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: 6px;
+            min-width: 0;
         }
         .csh-quick-chip {
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 600;
             color: #334155;
             background: #f8fafc;
             border: 1px solid #e2e8f0;
-            padding: 4px 10px;
+            padding: 4px 9px;
             border-radius: 999px;
             display: inline-flex;
             align-items: center;
             gap: 5px;
+            max-width: 100%;
         }
         .csh-quick-chip strong {
             color: #0f172a;
@@ -485,7 +533,7 @@
             display: grid;
             grid-template-rows: 0fr;
             opacity: 0;
-            margin-top: -12px;
+            margin-top: -10px;
             pointer-events: none;
             transition: grid-template-rows 0.32s cubic-bezier(0.16, 1, 0.3, 1),
                         opacity 0.24s ease,
@@ -502,13 +550,17 @@
         }
 
         .csh-history-card {
-            overflow: visible;
-            padding: 14px;
+            overflow: hidden;
+            padding: 12px;
             border-radius: 14px;
+            flex: none;
         }
         .csh-history-card .custom-scroll {
-            overflow: visible;
-            padding-right: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            max-height: 62dvh;
+            padding-right: 2px;
+            overscroll-behavior: contain;
         }
     }
 
@@ -532,7 +584,7 @@
             min-width: 0;
         }
         .csh-order-item {
-            padding: 12px;
+            padding: 11px;
         }
         .csh-order-head {
             align-items: flex-start;
@@ -592,7 +644,7 @@
 <div class="csh-summary-wrap">
     <!-- Header Halaman -->
     <div class="csh-summary-header">
-        <div>
+        <div style="min-width: 0;">
             <h2 style="font-size: 20px; font-weight: 800; color: #0f172a; margin: 0; letter-spacing: -0.3px;">Ringkasan Shift Kasir</h2>
             <p style="font-size: 12px; color: #64748b; margin: 3px 0 0 0;">
                 @if($isAdminView)
@@ -604,7 +656,6 @@
         </div>
 
         <div class="csh-header-actions">
-            <!-- Tombol ini hanya muncul di mode mobile (<= 768px) -->
             <button type="button" class="csh-kpi-toggle-btn" id="toggleKpiBtn" onclick="toggleKpiPanel()" aria-expanded="false" aria-controls="kpiCollapsiblePanel">
                 <i class="fa-solid fa-chart-pie" id="toggleKpiIcon"></i>
                 <span id="toggleKpiLabel">Tampilkan KPI</span>
@@ -644,7 +695,7 @@
         </span>
     </div>
 
-    <!-- Panel KPI: Selalu tampil di PC, bisa di-toggle di Mobile -->
+    <!-- Panel KPI -->
     <div class="kpi-collapsible-wrapper" id="kpiCollapsiblePanel">
         <div class="kpi-collapsible-inner">
             <div class="kpi-showcase-grid">
@@ -777,11 +828,16 @@
                 <!-- Detail Barang yang Dibeli -->
                 <div class="csh-items-box">
                     <span style="font-size: 10px; font-weight: 700; color: #475569; display: block; margin-bottom: 6px;">Item Dibeli:</span>
-                    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                    <div class="csh-items-list">
                         @forelse($order->orderItems as $item)
-                            <span class="csh-item-chip">
-                                <strong>{{ $item->product->name ?? 'Produk Dihapus' }}</strong> ({{ $item->quantity }}x) &bull; Rp {{ number_format($item->subtotal, 0, ',', '.') }}
-                            </span>
+                            <div class="csh-item-chip">
+                                <span class="csh-item-name">
+                                    <strong>{{ $item->product->name ?? 'Produk Dihapus' }}</strong> ({{ $item->quantity }}x)
+                                </span>
+                                <span class="csh-item-price">
+                                    Rp {{ number_format($item->subtotal, 0, ',', '.') }}
+                                </span>
+                            </div>
                         @empty
                             <span style="font-size: 10px; color: #94a3b8; font-style: italic;">Rincian item tidak ditemukan</span>
                         @endforelse
@@ -952,7 +1008,6 @@
         const collapsedBar = document.getElementById('kpiCollapsedBar');
 
         if (!isMobileKpiViewport()) {
-            // Di PC: KPI selalu tampil, tombol & bar ringkasan mobile disembunyikan
             panel?.classList.remove('is-open');
             collapsedBar?.classList.add('is-hidden');
             btn?.classList.remove('is-active');
@@ -962,7 +1017,6 @@
             return;
         }
 
-        // Di Mobile: ikuti state isMobileKpiOpen (default false = tersembunyi)
         panel?.classList.toggle('is-open', isMobileKpiOpen);
         collapsedBar?.classList.toggle('is-hidden', isMobileKpiOpen);
         btn?.classList.toggle('is-active', isMobileKpiOpen);
