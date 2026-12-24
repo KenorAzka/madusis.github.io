@@ -17,9 +17,15 @@ class OrderItem extends Model
         'id',
         'order_id',
         'product_id',
+        'product_unit_id',
+        'unit_name_snapshot',
+        'conversion_snapshot',
+        'base_qty_deducted',
+        'packs_unpacked',
+        'loose_deducted',
         'quantity',
         'price',
-        'subtotal'
+        'subtotal',
     ];
 
     public function order()

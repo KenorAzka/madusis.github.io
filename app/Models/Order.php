@@ -22,7 +22,33 @@ class Order extends Model
         'change_amount',
         'payment_method',
         'status',
+        'void_status',
+        'void_reason',
+        'voided_at',
+        'voided_by',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'voided_at' => 'datetime',
+        ];
+    }
+
+    public function voidRequests()
+    {
+        return $this->hasMany(OrderVoidRequest::class, 'order_id');
+    }
+
+    public function latestVoidRequest()
+    {
+        return $this->hasOne(OrderVoidRequest::class, 'order_id')->latestOfMany();
+    }
+
+    public function voidedByUser()
+    {
+        return $this->belongsTo(User::class, 'voided_by');
+    }
 
     public function user()
     {

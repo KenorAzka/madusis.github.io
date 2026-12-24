@@ -1,15 +1,65 @@
 @extends('layouts.auth')
 
-@section('title', 'Madusis — Registrasi Akun Pelanggan')
+@section('title', 'Madusis')
 @section('mobile_subtitle', 'Customer Catalog & Member Portal')
+@section('wrapper_class', 'ref-auth-shell ref-register-mode')
 
 @push('styles')
 <style>
+    .ref-auth-shell {
+        max-width: 1080px !important;
+        grid-template-columns: 0.96fr 1.04fr !important;
+        align-items: stretch !important;
+        padding: 14px !important;
+        gap: 14px !important;
+        border-radius: 32px !important;
+        background: rgba(6, 13, 25, 0.72) !important;
+        overflow: hidden !important;
+    }
+
+    .ref-auth-shell .form-panel {
+        order: 1;
+        justify-content: flex-start !important;
+        border-radius: 24px !important;
+        border: 1px solid rgba(148, 163, 184, 0.18) !important;
+        background: rgba(13, 25, 44, 0.94) !important;
+        padding: 28px 32px !important;
+        animation: regPanelIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .ref-auth-shell .brand-panel {
+        order: 2;
+        border-radius: 24px !important;
+        border: 1px solid rgba(56, 189, 248, 0.22) !important;
+        background: linear-gradient(150deg, rgba(14, 165, 233, 0.2) 0%, rgba(13, 25, 44, 0.96) 58%, rgba(6, 13, 25, 0.99) 100%) !important;
+        padding: 30px 32px !important;
+        animation: regPanelIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+    }
+
+    @keyframes regPanelIn {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ref-auth-shell .form-control {
+        border-radius: 999px !important;
+        padding-left: 42px !important;
+    }
+
+    .ref-auth-shell .toggle-password {
+        right: 12px !important;
+    }
+
+    .ref-auth-shell .btn-submit,
+    .ref-auth-shell .btn-secondary-step {
+        border-radius: 999px !important;
+    }
+
     .stepper-bar {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 10px;
-        margin-bottom: 18px;
+        margin-bottom: 16px;
     }
 
     .step-pill {
@@ -17,32 +67,33 @@
         align-items: center;
         gap: 9px;
         padding: 9px 12px;
-        border-radius: 12px;
+        border-radius: 999px;
         background: rgba(255, 255, 255, 0.03);
         border: 1px solid rgba(148, 163, 184, 0.16);
         color: #94a3b8;
+        font-family: 'Poppins', sans-serif;
         font-size: 11.5px;
         font-weight: 600;
         cursor: pointer;
-        transition: all 0.2s ease;
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
         text-align: left;
     }
 
     .step-pill.is-active {
-        background: rgba(2, 132, 199, 0.16);
-        border-color: rgba(56, 189, 248, 0.45);
+        background: rgba(2, 132, 199, 0.18);
+        border-color: rgba(56, 189, 248, 0.5);
         color: #f8fafc;
     }
 
     .step-pill.is-done {
-        border-color: rgba(52, 211, 153, 0.35);
-        color: #a7f3d0;
+        border-color: rgba(56, 189, 248, 0.35);
+        color: #bae6fd;
     }
 
     .step-badge {
         width: 22px;
         height: 22px;
-        border-radius: 7px;
+        border-radius: 999px;
         background: rgba(148, 163, 184, 0.16);
         color: #cbd5e1;
         font-size: 11px;
@@ -59,22 +110,22 @@
     }
 
     .step-pill.is-done .step-badge {
-        background: rgba(16, 185, 129, 0.22);
-        color: #6ee7b7;
+        background: rgba(2, 132, 199, 0.25);
+        color: #7dd3fc;
     }
 
     .step-panel {
         display: none;
-        animation: fadeStep 0.25s ease;
     }
 
     .step-panel.is-active {
         display: block;
+        animation: regStepFade 0.22s ease both;
     }
 
-    @keyframes fadeStep {
-        from { opacity: 0; transform: translateY(6px); }
-        to { opacity: 1; transform: translateY(0); }
+    @keyframes regStepFade {
+        from { opacity: 0; }
+        to { opacity: 1; }
     }
 
     .step-actions {
@@ -86,7 +137,6 @@
     .btn-secondary-step {
         min-height: 46px;
         padding: 12px 16px;
-        border-radius: 12px;
         border: 1px solid rgba(148, 163, 184, 0.28);
         background: rgba(255, 255, 255, 0.04);
         color: #e2e8f0;
@@ -98,7 +148,7 @@
         align-items: center;
         justify-content: center;
         gap: 7px;
-        transition: all 0.2s ease;
+        transition: background-color 0.2s ease, border-color 0.2s ease;
         flex-shrink: 0;
     }
 
@@ -111,13 +161,51 @@
         display: none;
         align-items: center;
         gap: 8px;
-        margin-top: 10px;
+        margin-bottom: 12px;
         padding: 9px 12px;
-        border-radius: 10px;
+        border-radius: 12px;
         background: rgba(239, 68, 68, 0.14);
         border: 1px solid rgba(248, 113, 113, 0.35);
         color: #fecaca;
         font-size: 11.5px;
+    }
+
+    .step-hint-error.is-visible {
+        display: flex;
+    }
+
+    .mini-product-item {
+        transition: background-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .mini-product-item:hover {
+        background: rgba(56, 189, 248, 0.08) !important;
+        transform: translateX(2px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .ref-auth-shell .form-panel,
+        .ref-auth-shell .brand-panel,
+        .step-panel.is-active,
+        .mini-product-item {
+            animation: none !important;
+            transition: none !important;
+        }
+    }
+
+    @media (max-width: 860px) {
+        .ref-auth-shell {
+            grid-template-columns: 1fr !important;
+            padding: 10px !important;
+            border-radius: 24px !important;
+        }
+        .ref-auth-shell .form-panel {
+            order: initial;
+            padding: 22px 18px !important;
+        }
+        .ref-auth-shell .brand-panel {
+            display: none !important;
+        }
     }
 </style>
 @endpush
@@ -133,30 +221,30 @@
     </div>
 
     <div style="margin-top: 22px;">
-        <h1 style="font-size: 22px; font-weight: 700; line-height: 1.35; margin-bottom: 8px;">Cek Ketersediaan Produk Sebelum ke Toko</h1>
+        <h1 style="font-size: 30px; font-weight: 800; line-height: 1.15; margin-bottom: 8px;">Cek Ketersediaan<br>Sebelum ke Toko</h1>
         <p style="font-size: 12px; line-height: 1.6; color: var(--text-muted);">Daftar akun pelanggan untuk memantau ketersediaan barang toko secara langsung serta melihat riwayat transaksi dan kasbon Anda.</p>
     </div>
 
-    <div style="margin-top: 18px; background: var(--surface-elevated); border: 1px solid rgba(56, 189, 248, 0.22); border-radius: 16px; padding: 14px 15px;">
+    <div style="margin-top: 18px; background: var(--surface-elevated); border: 1px solid rgba(56, 189, 248, 0.22); border-radius: 20px; padding: 14px 15px;">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;font-size:11px;font-weight:600;color:#e0f2fe;">
             <span><i class="fa-solid fa-boxes-stacked" style="color:#38bdf8;margin-right:6px;"></i>Pratinjau Katalog Live</span>
             <span style="font-size:10px;color:#7dd3fc;">Read-Only</span>
         </div>
         <input type="text" id="miniCatalogFilter" placeholder="Cari barang (Beras, Minyak, Gula)..."
             oninput="filterMiniCatalog(this.value)"
-            style="width:100%;min-height:36px;padding:7px 10px;border-radius:9px;border:1px solid rgba(148,163,184,0.2);background:rgba(6,13,25,0.65);color:#f8fafc;font-family:'Poppins',sans-serif;font-size:11px;outline:none;margin-bottom:8px;">
+            style="width:100%;min-height:36px;padding:7px 12px;border-radius:999px;border:1px solid rgba(148,163,184,0.2);background:rgba(6,13,25,0.65);color:#f8fafc;font-family:'Poppins',sans-serif;font-size:11px;outline:none;margin-bottom:8px;">
         <div id="miniProductList" style="display:flex;flex-direction:column;gap:6px;">
             <div class="mini-product-item" data-name="beras premium 5kg" style="display:flex;align-items:center;justify-content:space-between;padding:6px 9px;border-radius:8px;background:rgba(255,255,255,0.03);font-size:11px;color:#cbd5e1;">
                 <span>Beras Premium 5kg</span>
-                <span style="font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:6px;background:rgba(16,185,129,0.16);color:#6ee7b7;">Tersedia</span>
+                <span style="font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:6px;background:rgba(56,189,248,0.16);color:#7dd3fc;">Tersedia</span>
             </div>
             <div class="mini-product-item" data-name="minyak goreng 2l" style="display:flex;align-items:center;justify-content:space-between;padding:6px 9px;border-radius:8px;background:rgba(255,255,255,0.03);font-size:11px;color:#cbd5e1;">
                 <span>Minyak Goreng 2L</span>
-                <span style="font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:6px;background:rgba(16,185,129,0.16);color:#6ee7b7;">Tersedia</span>
+                <span style="font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:6px;background:rgba(56,189,248,0.16);color:#7dd3fc;">Tersedia</span>
             </div>
             <div class="mini-product-item" data-name="gula pasir 1kg" style="display:flex;align-items:center;justify-content:space-between;padding:6px 9px;border-radius:8px;background:rgba(255,255,255,0.03);font-size:11px;color:#cbd5e1;">
                 <span>Gula Pasir 1kg</span>
-                <span style="font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:6px;background:rgba(16,185,129,0.16);color:#6ee7b7;">Tersedia</span>
+                <span style="font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:6px;background:rgba(56,189,248,0.16);color:#7dd3fc;">Tersedia</span>
             </div>
         </div>
     </div>
@@ -200,7 +288,6 @@
 <form method="POST" action="{{ route('register') }}" id="registerForm">
     @csrf
 
-    <!-- STEP 1: IDENTITAS -->
     <div class="step-panel is-active" id="stepPanel1">
         <div class="form-group" style="margin-bottom: 14px;">
             <label for="name">Nama Lengkap</label>
@@ -243,7 +330,6 @@
         </div>
     </div>
 
-    <!-- STEP 2: PASSWORD -->
     <div class="step-panel" id="stepPanel2">
         <div class="form-group" style="margin-bottom: 14px;">
             <label for="password">Password</label>
@@ -316,13 +402,13 @@
         const text = document.getElementById('stepClientErrorText');
         if (box && text) {
             text.textContent = msg;
-            box.style.display = 'flex';
+            box.classList.add('is-visible');
         }
     }
 
     function clearStepError() {
         const box = document.getElementById('stepClientError');
-        if (box) box.style.display = 'none';
+        if (box) box.classList.remove('is-visible');
     }
 
     function validateStep1() {
@@ -355,9 +441,7 @@
     }
 
     function goToStep(stepNumber) {
-        if (stepNumber === 2 && !validateStep1()) {
-            return;
-        }
+        if (stepNumber === 2 && !validateStep1()) return;
 
         clearStepError();
         const panel1 = document.getElementById('stepPanel1');
@@ -384,9 +468,7 @@
         }
     }
 
-    function handleStep2PillClick() {
-        goToStep(2);
-    }
+    function handleStep2PillClick() { goToStep(2); }
 
     function filterMiniCatalog(keyword) {
         const q = (keyword || '').toLowerCase().trim();
@@ -399,7 +481,10 @@
     function setReqItem(el, ok, labelText) {
         if (!el) return;
         el.style.color = ok ? '#86efac' : '#fca5a5';
-        el.innerHTML = `<i class="fa-solid ${ok ? 'fa-circle-check' : 'fa-circle-xmark'}"></i><span>${labelText}</span>`;
+        const icon = el.querySelector('i');
+        const span = el.querySelector('span');
+        if (icon) icon.className = `fa-solid ${ok ? 'fa-circle-check' : 'fa-circle-xmark'}`;
+        if (span) span.textContent = labelText;
     }
 
     function validatePassword(password) {

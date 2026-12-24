@@ -2,623 +2,476 @@
 @section('title', 'Madusis')
 @section('styles')
 <style>
+    :root {
+        --mds-navy: #1c2a3a;
+        --mds-navy-soft: #26394e;
+        --mds-blue: #0284c7;
+        --mds-blue-dark: #0369a1;
+        --mds-blue-soft: #e0f2fe;
+        --mds-bg: #f1f5f9;
+        --mds-surface: #ffffff;
+        --mds-surface-2: #f8fafc;
+        --mds-border: #e2e8f0;
+        --mds-text: #0f172a;
+        --mds-muted: #64748b;
+        --mds-card-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+        --mds-panel-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+    }
+
+    html[data-theme="dark"],
+    html.dark,
+    body.dark,
+    body.dark-mode,
+    [data-bs-theme="dark"] {
+        --mds-navy: #e6f0f8;
+        --mds-navy-soft: #26394e;
+        --mds-blue: #38bdf8;
+        --mds-blue-dark: #7dd3fc;
+        --mds-blue-soft: rgba(56, 189, 248, 0.16);
+        --mds-bg: #101924;
+        --mds-surface: #172433;
+        --mds-surface-2: #1e2f42;
+        --mds-border: rgba(125, 211, 252, 0.16);
+        --mds-text: #e6f0f8;
+        --mds-muted: #9ab0c6;
+        --mds-card-shadow: 0 8px 22px rgba(7, 13, 21, 0.35);
+        --mds-panel-shadow: 0 12px 30px rgba(7, 13, 21, 0.42);
+    }
+
+    @keyframes mdsFadeUp {
+        from { opacity: 0; transform: translateY(10px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+
     .cust-page-wrap {
         flex: 1;
         min-height: 0;
         height: 100%;
         width: 100%;
-        padding: 22px 28px;
-        background:
-            radial-gradient(circle at top right, rgba(2, 132, 199, 0.08), transparent 42%),
-            radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.07), transparent 45%),
-            #f8fafc;
+        padding: 20px 26px 24px;
+        background: transparent;
         box-sizing: border-box;
         display: flex;
         flex-direction: column;
         overflow: hidden;
-        gap: 14px;
+        gap: 15px;
         font-family: 'Poppins', sans-serif;
+        color: var(--mds-text);
     }
 
-    /* Header Glassy */
+    /* Header */
     .cust-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
-        gap: 14px;
+        gap: 12px;
+        flex-shrink: 0;
+        animation: mdsFadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .cust-header-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .cust-header-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
+        background: linear-gradient(135deg, #1c2a3a 0%, var(--mds-blue) 100%);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        box-shadow: 0 8px 20px rgba(2, 132, 199, 0.25);
         flex-shrink: 0;
     }
-    .cust-header-actions {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 10px;
+    .cust-title {
+        font-size: 20px;
+        font-weight: 800;
+        color: var(--mds-navy);
+        margin: 0;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
     }
+    .cust-subtitle {
+        font-size: 12px;
+        color: var(--mds-muted);
+        margin: 3px 0 0;
+    }
+    .cust-header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 
-    /* Tombol Toggle & Bar Ringkasan KPI: Disembunyikan di PC, Aktif di Mobile */
-    .cust-kpi-toggle-btn {
-        display: none;
-    }
-    .cust-kpi-collapsed-bar {
-        display: none;
-    }
+    .cust-kpi-toggle-btn,
+    .cust-kpi-collapsed-bar { display: none; }
 
     .cust-btn-primary {
-        background: linear-gradient(135deg, #1c2a3a 0%, #0284c7 100%);
+        background: linear-gradient(135deg, #1c2a3a 0%, var(--mds-blue) 100%);
         color: #ffffff;
         border: none;
         padding: 10px 18px;
-        border-radius: 10px;
+        border-radius: 11px;
         font-size: 12px;
         font-weight: 700;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 7px;
+        gap: 8px;
         white-space: nowrap;
-        box-shadow: 0 4px 12px rgba(2, 132, 199, 0.22);
-        transition: transform 0.16s ease, box-shadow 0.16s ease;
+        box-shadow: 0 8px 18px rgba(2, 132, 199, 0.24);
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .cust-btn-primary:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 6px 16px rgba(2, 132, 199, 0.3);
-    }
+    .cust-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 26px rgba(2, 132, 199, 0.34); }
+    .cust-btn-primary:active { transform: scale(0.97); }
 
     /* KPI Grid */
-    .cust-kpi-wrapper {
-        display: block;
-        flex-shrink: 0;
-    }
-    .cust-kpi-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 14px;
-    }
+    .cust-kpi-wrapper { display: block; flex-shrink: 0; }
+    .cust-kpi-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 14px; }
     @media (max-width: 1180px) {
-        .cust-kpi-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
+        .cust-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 600px) {
-        .cust-kpi-grid {
-            grid-template-columns: minmax(0, 1fr);
-            gap: 10px;
-        }
+        .cust-kpi-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
     }
+
     .cust-kpi-card {
-        position: relative;
-        overflow: hidden;
+        background: var(--mds-surface);
+        border: 1px solid var(--mds-border);
         border-radius: 16px;
-        padding: 15px 18px;
-        color: #ffffff;
-        box-shadow: 0 10px 22px rgba(15, 23, 42, 0.12);
-        min-height: 108px;
+        padding: 16px 18px;
+        box-shadow: var(--mds-card-shadow);
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        min-height: 108px;
+        animation: mdsFadeUp 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+        transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease;
     }
-    .cust-kpi-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 14px 26px rgba(15, 23, 42, 0.16);
-    }
-    .cust-kpi-indigo { background: linear-gradient(135deg, #5b6cf9 0%, #4338ca 100%); }
-    .cust-kpi-emerald { background: linear-gradient(135deg, #0ea57e 0%, #047857 100%); }
-    .cust-kpi-amber { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
-    .cust-kpi-cyan { background: linear-gradient(135deg, #0694c7 0%, #0369a1 100%); }
-    .cust-kpi-top {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        position: relative;
-        z-index: 2;
-    }
-    .cust-kpi-icon {
-        width: 28px;
-        height: 28px;
-        border-radius: 8px;
-        background: rgba(255, 255, 255, 0.22);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 12px;
-        flex-shrink: 0;
-    }
-    .cust-kpi-label {
-        font-size: 12px;
-        font-weight: 600;
-        color: rgba(255, 255, 255, 0.96);
-    }
-    .cust-kpi-val {
-        font-size: 20px;
-        font-weight: 800;
-        margin: 8px 0 4px;
-        position: relative;
-        z-index: 2;
-        letter-spacing: -0.3px;
-        word-break: break-word;
-    }
-    .cust-kpi-sub {
-        font-size: 11px;
-        color: rgba(255, 255, 255, 0.88);
-        position: relative;
-        z-index: 2;
-    }
-    .cust-kpi-wm {
-        position: absolute;
-        right: -10px;
-        bottom: -14px;
-        font-size: 72px;
-        color: rgba(255, 255, 255, 0.14);
-        pointer-events: none;
-        z-index: 1;
-    }
+    .cust-kpi-card:nth-child(1) { animation-delay: 0.04s; }
+    .cust-kpi-card:nth-child(2) { animation-delay: 0.09s; }
+    .cust-kpi-card:nth-child(3) { animation-delay: 0.14s; }
+    .cust-kpi-card:nth-child(4) { animation-delay: 0.19s; }
+    .cust-kpi-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(15, 23, 42, 0.1); }
 
-    /* Card Utama: Tidak ikut di-scroll, scroll hanya di area data */
+    .cust-kpi-card.is-hero {
+        background: linear-gradient(135deg, #1c2a3a 0%, #0f4c75 58%, #0284c7 100%);
+        border: none;
+        color: #ffffff;
+        box-shadow: 0 14px 28px rgba(2, 132, 199, 0.24);
+    }
+    .cust-kpi-card.accent-emerald { border-top: 3px solid #10b981; }
+    .cust-kpi-card.accent-amber   { border-top: 3px solid #f59e0b; }
+    .cust-kpi-card.accent-blue    { border-top: 3px solid var(--mds-blue); }
+
+    .cust-kpi-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .cust-kpi-label { font-size: 11.5px; font-weight: 600; color: var(--mds-muted); }
+    .cust-kpi-card.is-hero .cust-kpi-label { color: rgba(255, 255, 255, 0.85); }
+
+    .cust-kpi-icon {
+        width: 32px; height: 32px; border-radius: 10px;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 13px; flex-shrink: 0;
+    }
+    .cust-kpi-card.is-hero .cust-kpi-icon { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+    .icon-emerald { background: rgba(16, 185, 129, 0.16); color: #10b981; }
+    .icon-amber   { background: rgba(245, 158, 11, 0.16); color: #d97706; }
+    .icon-blue    { background: rgba(2, 132, 199, 0.16); color: var(--mds-blue); }
+
+    .cust-kpi-val {
+        font-size: 22px; font-weight: 800; letter-spacing: -0.025em;
+        line-height: 1.2; margin: 10px 0 4px; color: var(--mds-navy); word-break: break-word;
+    }
+    .cust-kpi-card.is-hero .cust-kpi-val { font-size: 24px; color: #ffffff; }
+    .cust-kpi-sub { font-size: 11px; color: var(--mds-muted); }
+    .cust-kpi-card.is-hero .cust-kpi-sub { color: rgba(255, 255, 255, 0.82); }
+
+    /* Panel Utama */
     .cust-card {
         flex: 1;
         min-height: 0;
         min-width: 0;
         width: 100%;
-        max-width: 100%;
-        background: #ffffff;
-        border-radius: 16px;
-        border: 1px solid rgba(226, 232, 240, 0.95);
-        padding: 18px 20px;
-        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+        background: var(--mds-surface);
+        border-radius: 18px;
+        border: 1px solid var(--mds-border);
+        box-shadow: var(--mds-panel-shadow);
         display: flex;
         flex-direction: column;
         overflow: hidden;
         box-sizing: border-box;
+        animation: mdsFadeUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
     }
     .cust-filter-bar {
+        padding: 15px 20px;
+        border-bottom: 1px solid var(--mds-border);
+        background: var(--mds-surface-2);
         display: flex;
         flex-wrap: wrap;
         gap: 10px;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 14px;
         flex-shrink: 0;
     }
     .cust-filter-inputs {
         display: flex;
         flex-wrap: wrap;
-        gap: 10px;
+        gap: 8px;
         align-items: center;
         flex: 1 1 340px;
         min-width: 0;
     }
-    .cust-filter-buttons {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-    }
+    .cust-filter-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+
     .cust-input, .cust-select {
-        padding: 9px 12px;
-        border: 1px solid #cbd5e1;
+        height: 38px;
+        padding: 0 12px;
+        border: 1px solid var(--mds-border);
         border-radius: 10px;
         font-size: 12px;
-        background: #f8fafc;
-        color: #1e293b;
+        background: var(--mds-surface);
+        color: var(--mds-text);
+        font-family: inherit;
         outline: none;
         box-sizing: border-box;
-        transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
     }
-    .cust-search-input {
-        flex: 1 1 240px;
-        min-width: 190px;
-    }
-    .cust-grouped-select {
-        min-width: 215px;
-        font-weight: 600;
-        color: #1c2a3a;
-        cursor: pointer;
-    }
+    .cust-search-input { flex: 1 1 240px; min-width: 190px; }
+    .cust-grouped-select { min-width: 215px; font-weight: 600; color: var(--mds-navy); cursor: pointer; }
     .cust-input:focus, .cust-select:focus {
-        border-color: #0284c7;
-        background: #ffffff;
-        box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.1);
+        border-color: var(--mds-blue);
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
     }
 
-    /* Area Scroll Khusus Data Tabel (PC & Tablet) */
+    .cust-btn-filter {
+        height: 38px;
+        background: linear-gradient(135deg, #1c2a3a 0%, var(--mds-blue) 100%);
+        color: #ffffff;
+        border: none;
+        padding: 0 16px;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+    .cust-btn-reset {
+        height: 38px;
+        background: var(--mds-surface);
+        color: var(--mds-muted);
+        border: 1px solid var(--mds-border);
+        text-decoration: none;
+        padding: 0 14px;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .cust-btn-reset:hover { color: var(--mds-navy); }
+
+    /* Tabel (PC & Tablet) — Scrollbar abu polos */
     .cust-table-scroll {
         flex: 1;
         min-height: 0;
         overflow: auto;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        background: #ffffff;
+        background: var(--mds-surface);
         -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(148, 163, 184, 0.55) transparent;
     }
-    .cust-table-scroll::-webkit-scrollbar {
-        width: 7px;
-        height: 7px;
+    html[data-theme="dark"] .cust-table-scroll,
+    html.dark .cust-table-scroll,
+    body.dark .cust-table-scroll,
+    body.dark-mode .cust-table-scroll {
+        scrollbar-color: rgba(148, 163, 184, 0.36) transparent;
     }
-    .cust-table-scroll::-webkit-scrollbar-track {
-        background: #f1f5f9;
-        border-radius: 999px;
-    }
+    .cust-table-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+    .cust-table-scroll::-webkit-scrollbar-track { background: transparent; }
     .cust-table-scroll::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
+        background: rgba(148, 163, 184, 0.55);
         border-radius: 999px;
     }
     .cust-table-scroll::-webkit-scrollbar-thumb:hover {
-        background: #94a3b8;
+        background: rgba(100, 116, 139, 0.75);
     }
-    .cust-table {
-        width: 100%;
-        min-width: 860px;
-        border-collapse: collapse;
-        font-size: 12px;
+    html[data-theme="dark"] .cust-table-scroll::-webkit-scrollbar-thumb,
+    html.dark .cust-table-scroll::-webkit-scrollbar-thumb,
+    body.dark .cust-table-scroll::-webkit-scrollbar-thumb,
+    body.dark-mode .cust-table-scroll::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.36);
     }
+    html[data-theme="dark"] .cust-table-scroll::-webkit-scrollbar-thumb:hover,
+    html.dark .cust-table-scroll::-webkit-scrollbar-thumb:hover,
+    body.dark .cust-table-scroll::-webkit-scrollbar-thumb:hover,
+    body.dark-mode .cust-table-scroll::-webkit-scrollbar-thumb:hover {
+        background: rgba(148, 163, 184, 0.58);
+    }
+
+    .cust-table { width: 100%; min-width: 860px; border-collapse: collapse; font-size: 12px; }
     .cust-table thead th {
-        position: sticky;
-        top: 0;
-        z-index: 5;
-        background: #f1f5f9;
-        color: #334155;
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.3px;
-        padding: 12px 14px;
-        white-space: nowrap;
-        border-bottom: 1px solid #e2e8f0;
+        position: sticky; top: 0; z-index: 5;
+        background: var(--mds-surface-2);
+        color: var(--mds-muted);
+        font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.35px;
+        padding: 12px 16px; white-space: nowrap; border-bottom: 1px solid var(--mds-border);
     }
     .cust-table tbody td {
-        padding: 12px 14px;
-        border-bottom: 1px solid #f1f5f9;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--mds-border);
         vertical-align: middle;
+        color: var(--mds-text);
     }
-    .cust-table tbody tr {
-        transition: background 0.14s ease;
-    }
-    .cust-table tbody tr:hover {
-        background: #f8fafc;
+    .cust-table tbody tr { transition: background 0.14s ease; }
+    .cust-table tbody tr:hover { background: var(--mds-surface-2); }
+
+    .cust-id-chip {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 10.5px;
+        background: var(--mds-surface-2);
+        border: 1px solid var(--mds-border);
+        color: var(--mds-muted);
+        padding: 1px 6px;
+        border-radius: 6px;
+        font-weight: 600;
     }
 
-    /* Area Scroll Khusus Data Card (HP <= 640px) */
-    .cust-mobile-list {
-        display: none;
-    }
+    /* Mobile Cards */
+    .cust-mobile-list { display: none; }
     .cust-mobile-card {
-        width: 100%;
-        max-width: 100%;
-        min-width: 0;
-        box-sizing: border-box;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 10px 12px;
-        display: flex;
-        flex-direction: column;
-        gap: 7px;
-        flex-shrink: 0;
+        width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
+        background: var(--mds-surface); border: 1px solid var(--mds-border);
+        border-left: 4px solid var(--mds-blue);
+        border-radius: 14px; padding: 12px;
+        display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;
     }
-    .cust-mobile-top {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-        min-width: 0;
-    }
+    .cust-mobile-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-width: 0; }
     .cust-mobile-contact {
-        font-size: 10.5px;
-        color: #475569;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 4px 10px;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        padding: 6px 8px;
-        min-width: 0;
-        overflow-wrap: anywhere;
+        font-size: 10.5px; color: var(--mds-muted);
+        display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
+        background: var(--mds-surface-2); border: 1px solid var(--mds-border);
+        border-radius: 10px; padding: 7px 9px; min-width: 0; overflow-wrap: anywhere;
     }
     .cust-mobile-stats {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 6px;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        padding: 7px 8px;
-        min-width: 0;
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+        background: var(--mds-surface-2); border: 1px solid var(--mds-border);
+        border-radius: 10px; padding: 8px 9px; min-width: 0;
     }
-    .cust-mobile-stat-item {
-        display: flex;
-        flex-direction: column;
-        gap: 1px;
-        min-width: 0;
-    }
-    .cust-mobile-stat-label {
-        font-size: 9px;
-        font-weight: 600;
-        color: #64748b;
-        text-transform: uppercase;
-    }
-    .cust-mobile-stat-val {
-        font-size: 11px;
-        font-weight: 700;
-        color: #0f172a;
-        overflow-wrap: anywhere;
-    }
-    .cust-mobile-actions {
-        display: flex;
-        gap: 6px;
-        min-width: 0;
-    }
+    .cust-mobile-stat-item { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .cust-mobile-stat-label { font-size: 9px; font-weight: 600; color: var(--mds-muted); text-transform: uppercase; }
+    .cust-mobile-stat-val { font-size: 11px; font-weight: 700; color: var(--mds-navy); overflow-wrap: anywhere; }
+    .cust-mobile-actions { display: flex; gap: 6px; min-width: 0; }
     .cust-mobile-actions .btn-edit-cust,
-    .cust-mobile-actions .btn-delete-cust {
-        flex: 1;
-        min-width: 0;
-        justify-content: center;
-        padding: 6px 8px;
-        font-size: 10.5px;
-    }
+    .cust-mobile-actions .btn-delete-cust { flex: 1; min-width: 0; justify-content: center; padding: 7px 8px; font-size: 11px; }
 
-    .badge-lvl-2 {
-        font-size: 10px;
-        font-weight: 700;
-        background: #dcfce7;
-        color: #15803d;
-        padding: 3px 8px;
-        border-radius: 999px;
-        display: inline-block;
-        white-space: nowrap;
-        flex-shrink: 0;
-    }
-    .badge-lvl-1 {
-        font-size: 10px;
-        font-weight: 700;
-        background: #f1f5f9;
-        color: #475569;
-        padding: 3px 8px;
-        border-radius: 999px;
-        display: inline-block;
-        white-space: nowrap;
-        flex-shrink: 0;
-    }
-    .badge-debt-active {
-        font-size: 10px;
-        font-weight: 700;
-        background: #fee2e2;
-        color: #dc2626;
-        padding: 2px 7px;
-        border-radius: 999px;
-        display: inline-block;
-        white-space: nowrap;
-        max-width: fit-content;
-    }
-    .badge-debt-clear {
-        font-size: 10px;
-        font-weight: 700;
-        background: #e0f2fe;
-        color: #0369a1;
-        padding: 2px 7px;
-        border-radius: 999px;
-        display: inline-block;
-        white-space: nowrap;
-        max-width: fit-content;
-    }
-    .cust-action-group {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        flex-wrap: nowrap;
-    }
+    .badge-lvl-2 { font-size: 10px; font-weight: 700; background: rgba(16, 185, 129, 0.16); color: #15803d; padding: 3px 9px; border-radius: 999px; display: inline-block; white-space: nowrap; }
+    .badge-lvl-1 { font-size: 10px; font-weight: 700; background: rgba(148, 163, 184, 0.16); color: var(--mds-muted); padding: 3px 9px; border-radius: 999px; display: inline-block; white-space: nowrap; }
+    .badge-debt-active { font-size: 10px; font-weight: 700; background: rgba(239, 68, 68, 0.16); color: #dc2626; padding: 3px 8px; border-radius: 999px; display: inline-block; white-space: nowrap; max-width: fit-content; }
+    .badge-debt-clear { font-size: 10px; font-weight: 700; background: var(--mds-blue-soft); color: var(--mds-blue-dark); padding: 3px 8px; border-radius: 999px; display: inline-block; white-space: nowrap; max-width: fit-content; }
+
+    html[data-theme="dark"] .badge-lvl-2, html.dark .badge-lvl-2, body.dark .badge-lvl-2, body.dark-mode .badge-lvl-2 { color: #6ee7b7; }
+    html[data-theme="dark"] .badge-debt-active, html.dark .badge-debt-active, body.dark .badge-debt-active, body.dark-mode .badge-debt-active { color: #fca5a5; }
+    html[data-theme="dark"] .badge-debt-clear, html.dark .badge-debt-clear, body.dark .badge-debt-clear, body.dark-mode .badge-debt-clear { color: #7dd3fc; }
+
+    .cust-action-group { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: nowrap; }
     .btn-edit-cust {
-        background: #f1f5f9;
-        color: #1c2a3a;
-        border: 1px solid #cbd5e1;
-        padding: 6px 11px;
-        border-radius: 8px;
-        font-size: 11px;
-        font-weight: 700;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        white-space: nowrap;
-        transition: all 0.15s ease;
+        height: 32px; padding: 0 11px; border-radius: 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+        background: var(--mds-surface-2); color: var(--mds-navy); border: 1px solid var(--mds-border);
+        display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; transition: all 0.16s ease;
     }
-    .btn-edit-cust:hover {
-        background: #1c2a3a;
-        color: #ffffff;
-        border-color: #1c2a3a;
-    }
+    .btn-edit-cust:hover { background: #1c2a3a; color: #ffffff; border-color: #1c2a3a; }
     .btn-delete-cust {
-        background: #fef2f2;
-        color: #dc2626;
-        border: 1px solid #fecaca;
-        padding: 6px 10px;
-        border-radius: 8px;
-        font-size: 11px;
-        font-weight: 700;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        white-space: nowrap;
-        transition: all 0.15s ease;
+        height: 32px; padding: 0 10px; border-radius: 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+        background: rgba(239, 68, 68, 0.12); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.28);
+        display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; transition: all 0.16s ease;
     }
-    .btn-delete-cust:hover {
-        background: #dc2626;
-        color: #ffffff;
-        border-color: #dc2626;
-    }
+    .btn-delete-cust:hover { background: #dc2626; color: #ffffff; border-color: #dc2626; }
+    html[data-theme="dark"] .btn-delete-cust, html.dark .btn-delete-cust, body.dark .btn-delete-cust, body.dark-mode .btn-delete-cust { color: #fecaca; }
 
     /* Modal */
     .cust-modal-backdrop {
-        position: fixed;
-        inset: 0;
-        background: rgba(15, 23, 42, 0.55);
-        backdrop-filter: blur(3px);
-        display: none;
-        align-items: center;
-        justify-content: center;
-        z-index: 99999;
-        padding: 16px;
+        position: fixed; inset: 0; background: rgba(10, 18, 28, 0.62); backdrop-filter: blur(4px);
+        display: none; align-items: center; justify-content: center; z-index: 99999; padding: 16px;
+        opacity: 0; transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .cust-modal-backdrop.is-open { display: flex; opacity: 1; }
+    .cust-modal-backdrop.is-closing { display: flex; opacity: 0; pointer-events: none; }
     .cust-modal-card {
-        width: 100%;
-        max-width: 440px;
-        background: #ffffff;
-        border-radius: 16px;
-        overflow: hidden;
-        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
-        border: 1px solid #e2e8f0;
+        width: 100%; max-width: 440px; background: var(--mds-surface); border-radius: 16px;
+        overflow: hidden; box-shadow: 0 24px 50px rgba(7, 13, 21, 0.45); border: 1px solid var(--mds-border);
+        transform: translateY(22px) scale(0.86); opacity: 0;
+        transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+    }
+    .cust-modal-backdrop.is-open .cust-modal-card { transform: translateY(0) scale(1); opacity: 1; }
+    .cust-modal-backdrop.is-closing .cust-modal-card { transform: translateY(18px) scale(0.88); opacity: 0; }
+    .cust-modal-head {
+        padding: 14px 18px; background: linear-gradient(135deg, #1c2a3a 0%, #0284c7 100%);
+        color: #ffffff; display: flex; justify-content: space-between; align-items: center;
+    }
+    .cust-modal-label { display: block; font-size: 11px; font-weight: 700; color: var(--mds-muted); margin-bottom: 4px; }
+    .cust-modal-hint { font-size: 10.5px; color: var(--mds-muted); margin-top: 4px; line-height: 1.4; }
+    .cust-modal-footer {
+        padding: 12px 20px; background: var(--mds-surface-2); border-top: 1px solid var(--mds-border);
+        display: flex; justify-content: flex-end; gap: 8px;
+    }
+    .cust-modal-cancel {
+        padding: 8px 14px; border-radius: 9px; border: 1px solid var(--mds-border);
+        background: var(--mds-surface); color: var(--mds-navy); font-size: 12px; font-weight: 600; cursor: pointer;
     }
 
-    /* Mode Mobile (<= 768px): Halaman tetap terkunci, KPI bisa di-toggle */
     @media (max-width: 768px) {
-        .cust-page-wrap {
-            height: 100%;
-            min-height: 0;
-            overflow: hidden;
-            padding: 12px 10px 14px;
-            gap: 10px;
-        }
-        .cust-header {
-            padding: 11px 12px;
-            border-radius: 14px;
-            gap: 10px;
-        }
+        .cust-page-wrap { height: 100%; min-height: 0; overflow: hidden; padding: 12px 10px 14px; gap: 10px; }
         .cust-kpi-toggle-btn {
-            background: #ffffff;
-            color: #1c2a3a;
-            border: 1px solid #cbd5e1;
-            padding: 9px 13px;
-            border-radius: 10px;
-            font-size: 11.5px;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            white-space: nowrap;
-            transition: all 0.16s ease;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+            background: var(--mds-surface); color: var(--mds-navy); border: 1px solid var(--mds-border);
+            padding: 9px 13px; border-radius: 11px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
         }
-        .cust-kpi-toggle-btn.is-active {
-            background: #1c2a3a;
-            color: #ffffff;
-            border-color: #1c2a3a;
-        }
+        .cust-kpi-toggle-btn.is-active { background: #1c2a3a; color: #ffffff; border-color: #1c2a3a; }
         .cust-kpi-collapsed-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
-            background: #ffffff;
-            border: 1px dashed #cbd5e1;
-            border-radius: 14px;
-            padding: 9px 12px;
-            flex-shrink: 0;
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+            background: var(--mds-surface); border: 1px dashed var(--mds-border);
+            border-radius: 12px; padding: 9px 12px; flex-shrink: 0;
         }
-        .cust-kpi-collapsed-bar.is-hidden {
-            display: none;
-        }
-        .cust-quick-stats {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
+        .cust-kpi-collapsed-bar.is-hidden { display: none; }
+        .cust-quick-stats { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
         .cust-quick-chip {
-            font-size: 10px;
-            font-weight: 600;
-            color: #334155;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            padding: 3px 8px;
-            border-radius: 999px;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
+            font-size: 10px; font-weight: 600; color: var(--mds-muted);
+            background: var(--mds-surface-2); border: 1px solid var(--mds-border);
+            padding: 3px 8px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px;
         }
-        .cust-quick-chip strong {
-            color: #0f172a;
-            font-weight: 700;
-        }
-
+        .cust-quick-chip strong { color: var(--mds-navy); font-weight: 700; }
         .cust-kpi-wrapper {
-            display: grid;
-            grid-template-rows: 0fr;
-            opacity: 0;
-            margin-top: -10px;
-            pointer-events: none;
-            transition: grid-template-rows 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-                        opacity 0.22s ease,
-                        margin-top 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            display: grid; grid-template-rows: 0fr; opacity: 0; margin-top: -10px; pointer-events: none;
+            transition: grid-template-rows 0.28s ease, opacity 0.22s ease, margin-top 0.28s ease;
         }
-        .cust-kpi-wrapper.is-open {
-            grid-template-rows: 1fr;
-            opacity: 1;
-            margin-top: 0;
-            pointer-events: auto;
-        }
-        .cust-kpi-inner {
-            overflow: hidden;
-        }
-
-        .cust-card {
-            flex: 1;
-            min-height: 0;
-            overflow: hidden;
-            padding: 12px;
-            border-radius: 14px;
-        }
+        .cust-kpi-wrapper.is-open { grid-template-rows: 1fr; opacity: 1; margin-top: 0; pointer-events: auto; }
+        .cust-kpi-inner { overflow: hidden; }
+        .cust-card { flex: 1; min-height: 0; overflow: hidden; border-radius: 16px; }
+        .cust-filter-bar { padding: 12px; }
     }
 
     @media (max-width: 640px) {
-        .cust-table-scroll {
-            display: none;
-        }
+        .cust-table-scroll { display: none; }
         .cust-mobile-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            flex: 1;
-            min-height: 0;
-            overflow-y: auto;
-            overflow-x: hidden;
-            padding-right: 2px;
-            width: 100%;
-            max-width: 100%;
-            min-width: 0;
+            display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0;
+            overflow-y: auto; overflow-x: hidden; padding: 10px; width: 100%; box-sizing: border-box;
             -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(148, 163, 184, 0.55) transparent;
         }
+        .cust-mobile-list::-webkit-scrollbar { width: 6px; }
+        .cust-mobile-list::-webkit-scrollbar-track { background: transparent; }
+        .cust-mobile-list::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.55); border-radius: 999px; }
     }
 
     @media (max-width: 600px) {
-        .cust-header > div:first-child {
-            width: 100%;
-        }
-        .cust-header-actions {
-            width: 100%;
-        }
-        .cust-kpi-toggle-btn,
-        .cust-header-actions .cust-btn-primary {
-            flex: 1 1 130px;
-        }
-        .cust-search-input,
-        .cust-grouped-select {
-            flex: 1 1 100%;
-            min-width: 0;
-        }
-        .cust-filter-buttons {
-            width: 100%;
-        }
-        .cust-filter-buttons button[type="submit"] {
-            flex: 1;
-        }
+        .cust-header-left { width: 100%; }
+        .cust-header-actions { width: 100%; }
+        .cust-kpi-toggle-btn, .cust-header-actions .cust-btn-primary { flex: 1 1 130px; }
+        .cust-search-input, .cust-grouped-select { flex: 1 1 100%; min-width: 0; }
+        .cust-filter-buttons { width: 100%; }
+        .cust-filter-buttons button[type="submit"] { flex: 1; }
     }
 </style>
 @endsection
@@ -641,84 +494,80 @@
 
 <div class="cust-page-wrap">
     <div class="cust-header">
-        <div>
-            <h2 style="font-size: 20px; font-weight: 800; color: #0f172a; margin: 0; letter-spacing: -0.3px;">Kelola Customer</h2>
-            <p style="font-size: 12px; color: #64748b; margin: 3px 0 0 0;">
-                Tambah dan perbarui profil pelanggan, pantau kelayakan bon (Level 2: &ge; 5 transaksi atau belanja &ge; Rp 200.000), serta sisa utang aktif
-            </p>
+        <div class="cust-header-left">
+            <div class="cust-header-icon"><i class="fa-solid fa-users"></i></div>
+            <div>
+                <h2 class="cust-title">Kelola Customer</h2>
+                <p class="cust-subtitle">
+                    Tambah dan perbarui profil pelanggan, pantau kelayakan bon (Level 2: &ge; 5 transaksi atau belanja &ge; Rp 200.000), serta sisa utang aktif
+                </p>
+            </div>
         </div>
         <div class="cust-header-actions">
-            <!-- Tombol ini hanya muncul di mode mobile (<= 768px) -->
             <button type="button" class="cust-kpi-toggle-btn" id="toggleCustKpiBtn" onclick="toggleCustKpiPanel()" aria-expanded="false" aria-controls="custKpiWrapper">
                 <i class="fa-solid fa-chart-pie" id="toggleCustKpiIcon"></i>
                 <span id="toggleCustKpiLabel">Tampilkan KPI</span>
             </button>
-            <button type="button" onclick="openAddCustomerModal()" class="cust-btn-primary">
+            <button type="button" onclick="openAddCustomerModal(this)" class="cust-btn-primary">
                 <i class="fa-solid fa-user-plus"></i> Tambah Customer
             </button>
         </div>
     </div>
 
-    <!-- Bar Ringkasan Cepat Saat KPI Disembunyikan di Mobile -->
     <div class="cust-kpi-collapsed-bar" id="custKpiCollapsedBar">
         <div class="cust-quick-stats">
             <span class="cust-quick-chip">
-                <i class="fa-solid fa-users" style="color: #4338ca;"></i>
-                Total: <strong>{{ number_format($totalCustomers ?? 0, 0, ',', '.') }}</strong>
+                <i class="fa-solid fa-users"></i>
+                Total: <strong class="num">{{ number_format($totalCustomers ?? 0, 0, ',', '.') }}</strong>
             </span>
             <span class="cust-quick-chip">
-                <i class="fa-solid fa-award" style="color: #059669;"></i>
-                Lvl 2: <strong>{{ number_format($levelTwoCount ?? 0, 0, ',', '.') }}</strong>
+                <i class="fa-solid fa-award" style="color: #10b981;"></i>
+                Lvl 2: <strong class="num">{{ number_format($levelTwoCount ?? 0, 0, ',', '.') }}</strong>
             </span>
             <span class="cust-quick-chip">
-                <i class="fa-solid fa-file-invoice-dollar" style="color: #d97706;"></i>
-                Utang: <strong>Rp {{ number_format($totalActiveCustomerDebt ?? 0, 0, ',', '.') }}</strong>
+                <i class="fa-solid fa-file-invoice-dollar" style="color: #f59e0b;"></i>
+                Utang: <strong class="num">Rp {{ number_format($totalActiveCustomerDebt ?? 0, 0, ',', '.') }}</strong>
             </span>
         </div>
-        <span style="font-size: 10.5px; color: #64748b;">
+        <span style="font-size: 10.5px; color: var(--mds-muted);">
             KPI disembunyikan &bull; Klik <strong>Tampilkan KPI</strong>
         </span>
     </div>
 
-    <!-- Panel KPI: Selalu tampil di PC, bisa di-toggle di Mobile -->
     <div class="cust-kpi-wrapper" id="custKpiWrapper">
         <div class="cust-kpi-inner">
             <div class="cust-kpi-grid">
-                <div class="cust-kpi-card cust-kpi-indigo">
+                <div class="cust-kpi-card is-hero">
                     <div class="cust-kpi-top">
-                        <span class="cust-kpi-icon"><i class="fa-solid fa-users"></i></span>
                         <span class="cust-kpi-label">Total Customer Terdaftar</span>
+                        <span class="cust-kpi-icon"><i class="fa-solid fa-users"></i></span>
                     </div>
-                    <div class="cust-kpi-val">{{ number_format($totalCustomers ?? 0, 0, ',', '.') }} Akun</div>
+                    <div class="cust-kpi-val num">{{ number_format($totalCustomers ?? 0, 0, ',', '.') }} Akun</div>
                     <div class="cust-kpi-sub">Basis data pelanggan aktif</div>
-                    <i class="fa-solid fa-users cust-kpi-wm"></i>
                 </div>
-                <div class="cust-kpi-card cust-kpi-emerald">
+                <div class="cust-kpi-card accent-emerald">
                     <div class="cust-kpi-top">
-                        <span class="cust-kpi-icon"><i class="fa-solid fa-award"></i></span>
                         <span class="cust-kpi-label">Customer Level 2 (Bon)</span>
+                        <span class="cust-kpi-icon icon-emerald"><i class="fa-solid fa-award"></i></span>
                     </div>
-                    <div class="cust-kpi-val">{{ number_format($levelTwoCount ?? 0, 0, ',', '.') }} ({{ $levelTwoShare ?? 0 }}%)</div>
+                    <div class="cust-kpi-val num">{{ number_format($levelTwoCount ?? 0, 0, ',', '.') }} ({{ $levelTwoShare ?? 0 }}%)</div>
                     <div class="cust-kpi-sub">Memenuhi syarat metode utang</div>
-                    <i class="fa-solid fa-award cust-kpi-wm"></i>
                 </div>
-                <div class="cust-kpi-card cust-kpi-amber">
+                <div class="cust-kpi-card accent-amber">
                     <div class="cust-kpi-top">
-                        <span class="cust-kpi-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span>
                         <span class="cust-kpi-label">Sisa Utang Customer</span>
+                        <span class="cust-kpi-icon icon-amber"><i class="fa-solid fa-file-invoice-dollar"></i></span>
                     </div>
-                    <div class="cust-kpi-val">Rp {{ number_format($totalActiveCustomerDebt ?? 0, 0, ',', '.') }}</div>
+                    <div class="cust-kpi-val num">Rp {{ number_format($totalActiveCustomerDebt ?? 0, 0, ',', '.') }}</div>
                     <div class="cust-kpi-sub">{{ $activeDebtCustomersCount ?? 0 }} pelanggan punya bon aktif</div>
-                    <i class="fa-solid fa-file-invoice-dollar cust-kpi-wm"></i>
                 </div>
-                <div class="cust-kpi-card cust-kpi-cyan">
+                <div class="cust-kpi-card accent-blue">
                     <div class="cust-kpi-top">
-                        <span class="cust-kpi-icon"><i class="fa-solid fa-coins"></i></span>
                         <span class="cust-kpi-label">Belanja Masuk Customer</span>
+                        <span class="cust-kpi-icon icon-blue"><i class="fa-solid fa-coins"></i></span>
                     </div>
-                    <div class="cust-kpi-val">Rp {{ number_format($totalCustomerRevenue ?? 0, 0, ',', '.') }}</div>
+                    <div class="cust-kpi-val num">Rp {{ number_format($totalCustomerRevenue ?? 0, 0, ',', '.') }}</div>
                     <div class="cust-kpi-sub">Akumulasi pembayaran lunas &amp; DP</div>
-                    <i class="fa-solid fa-coins cust-kpi-wm"></i>
                 </div>
             </div>
         </div>
@@ -747,16 +596,15 @@
             </div>
 
             <div class="cust-filter-buttons">
-                <button type="submit" style="background: #0284c7; color: #fff; border: none; padding: 9px 16px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
+                <button type="submit" class="cust-btn-filter">
                     <i class="fa-solid fa-magnifying-glass"></i> Terapkan
                 </button>
-                <a href="{{ route('customer-management.index') }}" style="background: #e2e8f0; color: #475569; text-decoration: none; padding: 9px 14px; border-radius: 10px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center;">
+                <a href="{{ route('customer-management.index') }}" class="cust-btn-reset">
                     Reset
                 </a>
             </div>
         </form>
 
-        <!-- Area Data Tabel yang Di-Scroll (Desktop & Tablet) -->
         <div class="cust-table-scroll">
             <table class="cust-table">
                 <thead>
@@ -774,20 +622,20 @@
                     @forelse($customers as $cust)
                     <tr>
                         <td>
-                            <div style="font-weight: 700; color: #0f172a; white-space: nowrap;">{{ $cust->name }}</div>
-                            <div style="font-size: 10.5px; color: #64748b; white-space: nowrap;">ID: {{ $cust->id }}</div>
+                            <div style="font-weight: 700; color: var(--mds-navy); white-space: nowrap;">{{ $cust->name }}</div>
+                            <div style="margin-top: 2px;"><span class="cust-id-chip">#{{ $cust->id }}</span></div>
                         </td>
-                        <td style="color: #475569;">
-                            <div style="white-space: nowrap;">{{ $cust->email ?: '-' }}</div>
-                            <div style="font-size: 11px; color: #64748b; white-space: nowrap;">{{ $cust->phone ?: 'No. HP belum diisi' }}</div>
+                        <td style="color: var(--mds-muted);">
+                            <div style="color: var(--mds-text); white-space: nowrap;">{{ $cust->email ?: '-' }}</div>
+                            <div style="font-size: 11px; white-space: nowrap;">{{ $cust->phone ?: 'No. HP belum diisi' }}</div>
                         </td>
-                        <td style="text-align: center; font-weight: 700; color: #1e293b; white-space: nowrap;">
+                        <td class="num" style="text-align: center; font-weight: 700; color: var(--mds-navy); white-space: nowrap;">
                             {{ $cust->computed_orders_count }}x
                         </td>
-                        <td style="text-align: right; font-weight: 700; color: #15803d; white-space: nowrap;">
+                        <td class="num" style="text-align: right; font-weight: 700; color: #15803d; white-space: nowrap;">
                             Rp {{ number_format($cust->computed_paid_spent, 0, ',', '.') }}
                         </td>
-                        <td style="text-align: right; white-space: nowrap;">
+                        <td class="num" style="text-align: right; white-space: nowrap;">
                             @if($cust->computed_active_debt > 0)
                                 <span class="badge-debt-active">Rp {{ number_format($cust->computed_active_debt, 0, ',', '.') }}</span>
                             @else
@@ -809,6 +657,7 @@
                                     data-name="{{ $cust->name }}"
                                     data-email="{{ $cust->email }}"
                                     data-phone="{{ $cust->phone }}"
+                                    data-level="{{ $cust->computed_level }}"
                                     onclick="openEditCustomerModal(this)">
                                     <i class="fa-solid fa-pen-to-square"></i> Edit
                                 </button>
@@ -826,7 +675,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="7" style="text-align: center; padding: 32px; color: #94a3b8;">
+                        <td colspan="7" style="text-align: center; padding: 36px; color: var(--mds-muted);">
                             Belum ada data customer yang cocok dengan filter.
                         </td>
                     </tr>
@@ -835,14 +684,13 @@
             </table>
         </div>
 
-        <!-- Area Data Card yang Di-Scroll (HP <= 640px) -->
         <div class="cust-mobile-list">
             @forelse($customers as $cust)
             <div class="cust-mobile-card">
                 <div class="cust-mobile-top">
                     <div style="min-width: 0;">
-                        <div style="font-size: 12.5px; font-weight: 800; color: #0f172a; overflow-wrap: anywhere;">{{ $cust->name }}</div>
-                        <div style="font-size: 10px; color: #64748b; overflow-wrap: anywhere;">ID: {{ $cust->id }}</div>
+                        <div style="font-size: 13px; font-weight: 800; color: var(--mds-navy); overflow-wrap: anywhere;">{{ $cust->name }}</div>
+                        <div style="margin-top: 2px;"><span class="cust-id-chip">#{{ $cust->id }}</span></div>
                     </div>
                     @if($cust->computed_level >= 2)
                         <span class="badge-lvl-2">Level 2</span>
@@ -852,26 +700,26 @@
                 </div>
 
                 <div class="cust-mobile-contact">
-                    <span><i class="fa-regular fa-envelope" style="color: #64748b;"></i> {{ $cust->email ?: '-' }}</span>
+                    <span><i class="fa-regular fa-envelope"></i> {{ $cust->email ?: '-' }}</span>
                     <span>&bull;</span>
-                    <span><i class="fa-solid fa-phone" style="color: #64748b;"></i> {{ $cust->phone ?: '-' }}</span>
+                    <span><i class="fa-solid fa-phone"></i> {{ $cust->phone ?: '-' }}</span>
                 </div>
 
                 <div class="cust-mobile-stats">
                     <div class="cust-mobile-stat-item">
                         <span class="cust-mobile-stat-label">Order</span>
-                        <span class="cust-mobile-stat-val">{{ $cust->computed_orders_count }}x</span>
+                        <span class="cust-mobile-stat-val num">{{ $cust->computed_orders_count }}x</span>
                     </div>
                     <div class="cust-mobile-stat-item">
                         <span class="cust-mobile-stat-label">Belanja</span>
-                        <span class="cust-mobile-stat-val" style="color: #15803d;">Rp {{ number_format($cust->computed_paid_spent, 0, ',', '.') }}</span>
+                        <span class="cust-mobile-stat-val num" style="color: #15803d;">Rp {{ number_format($cust->computed_paid_spent, 0, ',', '.') }}</span>
                     </div>
                     <div class="cust-mobile-stat-item">
                         <span class="cust-mobile-stat-label">Utang</span>
                         @if($cust->computed_active_debt > 0)
-                            <span class="badge-debt-active">Rp {{ number_format($cust->computed_active_debt, 0, ',', '.') }}</span>
+                            <span class="badge-debt-active num">Rp {{ number_format($cust->computed_active_debt, 0, ',', '.') }}</span>
                         @else
-                            <span class="badge-debt-clear">Rp 0</span>
+                            <span class="badge-debt-clear num">Rp 0</span>
                         @endif
                     </div>
                 </div>
@@ -883,6 +731,7 @@
                         data-name="{{ $cust->name }}"
                         data-email="{{ $cust->email }}"
                         data-phone="{{ $cust->phone }}"
+                        data-level="{{ $cust->computed_level }}"
                         onclick="openEditCustomerModal(this)">
                         <i class="fa-solid fa-pen-to-square"></i> Edit
                     </button>
@@ -898,7 +747,7 @@
                 </div>
             </div>
             @empty
-            <div style="text-align: center; padding: 24px; color: #94a3b8; font-size: 12px;">
+            <div style="text-align: center; padding: 24px; color: var(--mds-muted); font-size: 12px;">
                 Belum ada data customer yang cocok dengan filter.
             </div>
             @endforelse
@@ -912,69 +761,79 @@
     <div class="cust-modal-card">
         <form action="{{ route('customer-management.store') }}" method="POST">
             @csrf
-            <div style="background: #1c2a3a; color: #ffffff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center;">
-                <span style="font-size: 13px; font-weight: 700;"><i class="fa-solid fa-user-plus"></i> Tambah Customer Baru</span>
-                <button type="button" onclick="closeAddCustomerModal()" style="background: none; border: none; color: #cbd5e1; font-size: 16px; cursor: pointer;">
+            <div class="cust-modal-head">
+                <span style="font-size: 13.5px; font-weight: 700;"><i class="fa-solid fa-user-plus"></i> Tambah Customer Baru</span>
+                <button type="button" onclick="closeAddCustomerModal()" style="background: none; border: none; color: rgba(255,255,255,0.85); font-size: 16px; cursor: pointer;">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
             <div style="padding: 18px 20px; display: flex; flex-direction: column; gap: 12px;">
                 <div>
-                    <label style="display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 4px;">Nama Lengkap *</label>
-                    <input type="text" name="name" required placeholder="Contoh: Budi Santoso" class="cust-input" style="width: 100%; box-sizing: border-box;">
+                    <label class="cust-modal-label">Nama Lengkap *</label>
+                    <input type="text" name="name" required placeholder="Contoh: Budi Santoso" class="cust-input" style="width: 100%;">
                 </div>
                 <div>
-                    <label style="display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 4px;">Email (Opsional)</label>
-                    <input type="email" name="email" placeholder="Kosongkan untuk generate otomatis" class="cust-input" style="width: 100%; box-sizing: border-box;">
+                    <label class="cust-modal-label">Email (Opsional)</label>
+                    <input type="email" name="email" placeholder="Kosongkan untuk generate otomatis" class="cust-input" style="width: 100%;">
                 </div>
                 <div>
-                    <label style="display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 4px;">No. HP / WhatsApp (Opsional)</label>
-                    <input type="text" name="phone" placeholder="Contoh: 081234567890" class="cust-input" style="width: 100%; box-sizing: border-box;">
+                    <label class="cust-modal-label">No. HP / WhatsApp (Opsional)</label>
+                    <input type="text" name="phone" placeholder="Contoh: 081234567890" class="cust-input" style="width: 100%;">
                 </div>
                 <div>
-                    <label style="display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 4px;">Password Akun (Opsional)</label>
-                    <input type="password" name="password" placeholder="Min. 6 karakter (kosongkan jika otomatis)" class="cust-input" style="width: 100%; box-sizing: border-box;">
+                    <label class="cust-modal-label">Password Akun (Opsional)</label>
+                    <input type="password" name="password" placeholder="Min. 6 karakter (kosongkan jika otomatis)" class="cust-input" style="width: 100%;">
                 </div>
             </div>
-            <div style="padding: 12px 20px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 8px;">
-                <button type="button" onclick="closeAddCustomerModal()" style="padding: 8px 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 12px; font-weight: 600; cursor: pointer;">Batal</button>
+            <div class="cust-modal-footer">
+                <button type="button" onclick="closeAddCustomerModal()" class="cust-modal-cancel">Batal</button>
                 <button type="submit" class="cust-btn-primary" style="padding: 8px 16px;">Simpan Customer</button>
             </div>
         </form>
     </div>
 </div>
+
 <div id="editCustomerModal" class="cust-modal-backdrop">
     <div class="cust-modal-card">
         <form id="editCustomerForm" method="POST">
             @csrf
             @method('PUT')
-            <div style="background: #0284c7; color: #ffffff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center;">
-                <span style="font-size: 13px; font-weight: 700;"><i class="fa-solid fa-pen-to-square"></i> Edit Data Customer</span>
-                <button type="button" onclick="closeEditCustomerModal()" style="background: none; border: none; color: #e0f2fe; font-size: 16px; cursor: pointer;">
+            <div class="cust-modal-head">
+                <span style="font-size: 13.5px; font-weight: 700;"><i class="fa-solid fa-pen-to-square"></i> Edit Data Customer</span>
+                <button type="button" onclick="closeEditCustomerModal()" style="background: none; border: none; color: rgba(255,255,255,0.85); font-size: 16px; cursor: pointer;">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
             <div style="padding: 18px 20px; display: flex; flex-direction: column; gap: 12px;">
                 <div>
-                    <label style="display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 4px;">Nama Lengkap *</label>
-                    <input type="text" name="name" id="editCustName" required class="cust-input" style="width: 100%; box-sizing: border-box;">
+                    <label class="cust-modal-label">Nama Lengkap *</label>
+                    <input type="text" name="name" id="editCustName" required class="cust-input" style="width: 100%;">
                 </div>
                 <div>
-                    <label style="display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 4px;">Email *</label>
-                    <input type="email" name="email" id="editCustEmail" required class="cust-input" style="width: 100%; box-sizing: border-box;">
+                    <label class="cust-modal-label">Email *</label>
+                    <input type="email" name="email" id="editCustEmail" required class="cust-input" style="width: 100%;">
                 </div>
                 <div>
-                    <label style="display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 4px;">No. HP / WhatsApp</label>
-                    <input type="text" name="phone" id="editCustPhone" class="cust-input" style="width: 100%; box-sizing: border-box;">
+                    <label class="cust-modal-label">No. HP / WhatsApp</label>
+                    <input type="text" name="phone" id="editCustPhone" class="cust-input" style="width: 100%;">
                 </div>
                 <div>
-                    <label style="display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 4px;">Password Baru (Opsional)</label>
-                    <input type="password" name="password" placeholder="Kosongkan jika tidak ingin mengganti password" class="cust-input" style="width: 100%; box-sizing: border-box;">
+                    <label class="cust-modal-label">Level Customer &amp; Kelayakan Bon</label>
+                    <select name="level" id="editCustLevel" class="cust-select" style="width: 100%; font-weight: 600;">
+                        <option value="1">Level 1 — Reguler (Tunai / QRIS)</option>
+                        <option value="2">Level 2 — Bisa Bon (Utang)</option>
+                        <option value="auto">Otomatis sesuai syarat (&ge; 5 order / &ge; Rp 200.000)</option>
+                    </select>
+                    <div class="cust-modal-hint">Pilih manual untuk menaikkan/menurunkan akses bon, atau pilih <strong>Otomatis</strong> jika controller menghitung ulang.</div>
+                </div>
+                <div>
+                    <label class="cust-modal-label">Password Baru (Opsional)</label>
+                    <input type="password" name="password" placeholder="Kosongkan jika tidak ingin mengganti password" class="cust-input" style="width: 100%;">
                 </div>
             </div>
-            <div style="padding: 12px 20px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 8px;">
-                <button type="button" onclick="closeEditCustomerModal()" style="padding: 8px 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 12px; font-weight: 600; cursor: pointer;">Batal</button>
-                <button type="submit" style="background: #0284c7; color: #ffffff; border: none; padding: 8px 16px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;">Perbarui Data</button>
+            <div class="cust-modal-footer">
+                <button type="button" onclick="closeEditCustomerModal()" class="cust-modal-cancel">Batal</button>
+                <button type="submit" class="cust-btn-primary" style="padding: 8px 16px;">Perbarui Data</button>
             </div>
         </form>
     </div>
@@ -987,6 +846,7 @@
     const editCustModal = document.getElementById('editCustomerModal');
     const editCustForm = document.getElementById('editCustomerForm');
     const updateUrlTemplate = "{{ route('customer-management.update', ['id' => '__ID__']) }}";
+    const modalTimers = new Map();
 
     let isMobileCustKpiOpen = false;
 
@@ -1007,9 +867,7 @@
         }
     }
 
-    function isMobileCustViewport() {
-        return window.innerWidth <= 768;
-    }
+    function isMobileCustViewport() { return window.innerWidth <= 768; }
 
     function applyCustKpiViewportState() {
         const wrapper = document.getElementById('custKpiWrapper');
@@ -1048,12 +906,37 @@
         syncGroupedFilterInputs();
     });
 
-    function openAddCustomerModal() {
-        if (addCustModal) addCustModal.style.display = 'flex';
+    function openCustModal(modal, triggerEl = null) {
+        if (!modal) return;
+        if (modalTimers.has(modal.id)) {
+            clearTimeout(modalTimers.get(modal.id));
+            modalTimers.delete(modal.id);
+        }
+        const card = modal.querySelector('.cust-modal-card');
+        if (card && triggerEl?.getBoundingClientRect) {
+            const r = triggerEl.getBoundingClientRect();
+            card.style.transformOrigin = `${r.left + r.width / 2}px ${r.top + r.height / 2}px`;
+        }
+        modal.classList.remove('is-closing');
+        modal.style.display = 'flex';
+        requestAnimationFrame(() => requestAnimationFrame(() => modal.classList.add('is-open')));
     }
-    function closeAddCustomerModal() {
-        if (addCustModal) addCustModal.style.display = 'none';
+
+    function closeCustModal(modal) {
+        if (!modal) return;
+        modal.classList.remove('is-open');
+        modal.classList.add('is-closing');
+        const t = setTimeout(() => {
+            modal.classList.remove('is-closing');
+            modal.style.display = 'none';
+            modalTimers.delete(modal.id);
+        }, 240);
+        modalTimers.set(modal.id, t);
     }
+
+    function openAddCustomerModal(btn = null) { openCustModal(addCustModal, btn); }
+    function closeAddCustomerModal() { closeCustModal(addCustModal); }
+
     function openEditCustomerModal(btn) {
         if (!btn || !editCustModal || !editCustForm) return;
         const id = btn.getAttribute('data-id');
@@ -1061,11 +944,15 @@
         document.getElementById('editCustName').value = btn.getAttribute('data-name') || '';
         document.getElementById('editCustEmail').value = btn.getAttribute('data-email') || '';
         document.getElementById('editCustPhone').value = btn.getAttribute('data-phone') || '';
-        editCustModal.style.display = 'flex';
+        const lvl = btn.getAttribute('data-level');
+        const levelSelect = document.getElementById('editCustLevel');
+        if (levelSelect) {
+            levelSelect.value = (lvl === '2' || lvl === '1') ? lvl : 'auto';
+        }
+        openCustModal(editCustModal, btn);
     }
-    function closeEditCustomerModal() {
-        if (editCustModal) editCustModal.style.display = 'none';
-    }
+    function closeEditCustomerModal() { closeCustModal(editCustModal); }
+
     document.addEventListener('click', function (e) {
         if (e.target === addCustModal) closeAddCustomerModal();
         if (e.target === editCustModal) closeEditCustomerModal();

@@ -21,26 +21,23 @@ class LoginController extends Controller
 
     protected function authenticated(Request $request, $user)
     {
+        $role = strtolower((string) $user->role);
+
         ActivityLogger::record(
             module: 'auth',
             action: 'login',
-            description: 'Pengguna ' . $user->name . ' (' . strtoupper((string) $user->role) . ') berhasil login ke sistem',
-            customerName: $user->role === 'customer' ? $user->name : null,
+            description: 'Pengguna ' . $user->name . ' (' . strtoupper($role) . ') berhasil login ke sistem',
+            customerName: $role === 'customer' ? $user->name : null,
             targetId: (string) $user->id,
             explicitActor: $user
         );
 
-        if ($user->role === 'customer') {
-            return redirect()->route('customer.catalog');
-        }
-        if ($user->role === 'owner') {
-            return redirect()->route('owner.dashboard');
-        }
-        if ($user->role === 'admin') {
-            return redirect()->route('admin.dashboard');
-        }
-
-        return redirect()->route('cashier.index');
+        return match ($role) {
+            'customer' => redirect()->route('customer.catalog'),
+            'owner'    => redirect()->route('owner.dashboard'),
+            'admin'    => redirect()->route('admin.dashboard'),
+            default    => redirect()->route('cashier.index'),
+        };
     }
 
     public function logout(Request $request)
@@ -49,11 +46,13 @@ class LoginController extends Controller
         $currentUser = $this->guard()->user();
 
         if ($currentUser) {
+            $role = strtolower((string) $currentUser->role);
+
             ActivityLogger::record(
                 module: 'auth',
                 action: 'logout',
-                description: 'Pengguna ' . $currentUser->name . ' (' . strtoupper((string) $currentUser->role) . ') logout dari sistem',
-                customerName: $currentUser->role === 'customer' ? $currentUser->name : null,
+                description: 'Pengguna ' . $currentUser->name . ' (' . strtoupper($role) . ') logout dari sistem',
+                customerName: $role === 'customer' ? $currentUser->name : null,
                 targetId: (string) $currentUser->id,
                 explicitActor: $currentUser
             );

@@ -3,19 +3,63 @@
 
 @section('styles')
 <style>
+    :root {
+        --mds-navy: #1c2a3a;
+        --mds-navy-soft: #26394e;
+        --mds-blue: #0284c7;
+        --mds-blue-dark: #0369a1;
+        --mds-blue-soft: #e0f2fe;
+        --mds-bg: #f1f5f9;
+        --mds-surface: #ffffff;
+        --mds-surface-2: #f8fafc;
+        --mds-border: #e2e8f0;
+        --mds-text: #0f172a;
+        --mds-muted: #64748b;
+        --mds-card-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+        --mds-panel-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+    }
+
+    html[data-theme="dark"],
+    html.dark,
+    body.dark,
+    body.dark-mode,
+    [data-bs-theme="dark"] {
+        --mds-navy: #e6f0f8;
+        --mds-navy-soft: #26394e;
+        --mds-blue: #38bdf8;
+        --mds-blue-dark: #7dd3fc;
+        --mds-blue-soft: rgba(56, 189, 248, 0.16);
+        --mds-bg: #101924;
+        --mds-surface: #172433;
+        --mds-surface-2: #1e2f42;
+        --mds-border: rgba(125, 211, 252, 0.16);
+        --mds-text: #e6f0f8;
+        --mds-muted: #9ab0c6;
+        --mds-card-shadow: 0 8px 22px rgba(7, 13, 21, 0.35);
+        --mds-panel-shadow: 0 12px 30px rgba(7, 13, 21, 0.42);
+    }
+
+    @keyframes mdsFadeUp {
+        from { opacity: 0; transform: translateY(10px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+
     .actlog-wrap {
         flex: 1;
         min-height: 0;
         height: 100%;
         width: 100%;
-        padding: 14px 24px 16px;
-        background: #f8fafc;
+        padding: 18px 24px 20px;
+        background: transparent;
         box-sizing: border-box;
         display: flex;
         flex-direction: column;
         overflow: hidden;
         gap: 14px;
         font-family: 'Poppins', sans-serif;
+        color: var(--mds-text);
     }
 
     .actlog-dash-header {
@@ -25,6 +69,35 @@
         flex-wrap: wrap;
         gap: 12px;
         flex-shrink: 0;
+        animation: mdsFadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .actlog-header-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .actlog-header-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #1c2a3a 0%, var(--mds-blue) 100%);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 17px;
+        box-shadow: 0 8px 18px rgba(2, 132, 199, 0.22);
+        flex-shrink: 0;
+    }
+    .actlog-title {
+        font-size: 19px;
+        font-weight: 800;
+        color: var(--mds-navy);
+        margin: 0;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+    }
+    .actlog-subtitle {
+        font-size: 11.5px;
+        color: var(--mds-muted);
+        margin: 3px 0 0;
     }
 
     .actlog-header-actions {
@@ -34,119 +107,81 @@
         gap: 8px;
     }
 
-    /* Tombol Toggle & Bar Ringkasan KPI: Disembunyikan di PC, Aktif di Mobile */
-    .actlog-kpi-toggle-btn {
-        display: none;
-    }
-    .actlog-kpi-collapsed-bar {
-        display: none;
-    }
+    .actlog-kpi-toggle-btn,
+    .actlog-kpi-collapsed-bar { display: none; }
 
-    /* KPI Strip Bergaya Gradien */
-    .actlog-kpi-wrapper {
-        display: block;
-        flex-shrink: 0;
-    }
-    .actlog-kpi-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 12px;
-    }
+    /* KPI Strip selaras desain Madusis */
+    .actlog-kpi-wrapper { display: block; flex-shrink: 0; }
+    .actlog-kpi-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr 1fr; gap: 12px; }
     @media (max-width: 1120px) {
-        .actlog-kpi-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
+        .actlog-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 600px) {
-        .actlog-kpi-grid {
-            grid-template-columns: minmax(0, 1fr);
-            gap: 8px;
-        }
+        .actlog-kpi-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
     }
+
     .actlog-kpi {
-        position: relative;
-        overflow: hidden;
-        border-radius: 14px;
-        padding: 12px 16px;
-        color: #ffffff;
-        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.1);
+        background: var(--mds-surface);
+        border: 1px solid var(--mds-border);
+        border-radius: 15px;
+        padding: 14px 16px;
+        box-shadow: var(--mds-card-shadow);
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        min-height: 88px;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        min-height: 94px;
+        animation: mdsFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+        transition: transform 0.22s ease, box-shadow 0.22s ease;
     }
-    .actlog-kpi:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 12px 22px rgba(15, 23, 42, 0.14);
-    }
-    .actlog-kpi > div {
-        position: relative;
-        z-index: 2;
-    }
-    .actlog-kpi-indigo { background: linear-gradient(135deg, #5b6cf9 0%, #4338ca 100%); }
-    .actlog-kpi-cyan { background: linear-gradient(135deg, #0694c7 0%, #0369a1 100%); }
-    .actlog-kpi-amber { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
-    .actlog-kpi-emerald { background: linear-gradient(135deg, #0ea57e 0%, #047857 100%); }
+    .actlog-kpi:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08); }
 
-    .actlog-kpi-top {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-    .actlog-kpi-icon {
-        width: 24px;
-        height: 24px;
-        border-radius: 7px;
-        background: rgba(255, 255, 255, 0.2);
-        backdrop-filter: blur(4px);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 11px;
+    .actlog-kpi.is-hero {
+        background: linear-gradient(135deg, #1c2a3a 0%, #0f4c75 58%, #0284c7 100%);
+        border: none;
         color: #ffffff;
-        flex-shrink: 0;
+        box-shadow: 0 12px 26px rgba(2, 132, 199, 0.22);
     }
-    .actlog-kpi-label {
-        font-size: 11.5px;
-        font-weight: 600;
-        color: rgba(255, 255, 255, 0.95);
+    .actlog-kpi-cyan    { border-top: 3px solid var(--mds-blue); }
+    .actlog-kpi-amber   { border-top: 3px solid #f59e0b; }
+    .actlog-kpi-emerald { border-top: 3px solid #10b981; }
+
+    .actlog-kpi-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .actlog-kpi-label { font-size: 11.5px; font-weight: 600; color: var(--mds-muted); }
+    .actlog-kpi.is-hero .actlog-kpi-label { color: rgba(255, 255, 255, 0.85); }
+
+    .actlog-kpi-icon {
+        width: 28px; height: 28px; border-radius: 9px;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 12px; flex-shrink: 0;
     }
+    .actlog-kpi.is-hero .actlog-kpi-icon { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+    .icon-cyan    { background: rgba(2, 132, 199, 0.16); color: var(--mds-blue); }
+    .icon-amber   { background: rgba(245, 158, 11, 0.16); color: #d97706; }
+    .icon-emerald { background: rgba(16, 185, 129, 0.16); color: #10b981; }
+
     .actlog-kpi-value {
-        font-size: 20px;
-        font-weight: 800;
-        line-height: 1.15;
-        margin: 6px 0 3px 0;
-        letter-spacing: -0.3px;
+        font-size: 21px; font-weight: 800; line-height: 1.15;
+        margin: 8px 0 3px; color: var(--mds-navy); letter-spacing: -0.02em;
         word-break: break-word;
     }
-    .actlog-kpi-sub {
-        font-size: 10.5px;
-        color: rgba(255, 255, 255, 0.88);
-    }
-    .actlog-kpi-wm {
-        position: absolute;
-        right: -8px;
-        bottom: -12px;
-        font-size: 64px;
-        color: rgba(255, 255, 255, 0.14);
-        pointer-events: none;
-        z-index: 1;
-    }
+    .actlog-kpi.is-hero .actlog-kpi-value { color: #ffffff; }
+    .actlog-kpi-sub { font-size: 10.5px; color: var(--mds-muted); }
+    .actlog-kpi.is-hero .actlog-kpi-sub { color: rgba(255, 255, 255, 0.82); }
 
     /* Filter Card */
     .actlog-filter-card {
-        background: #ffffff;
-        padding: 10px 14px;
-        border-radius: 12px;
-        border: 1px solid var(--border-color, #e2e8f0);
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+        background: var(--mds-surface);
+        padding: 12px 16px;
+        border-radius: 14px;
+        border: 1px solid var(--mds-border);
+        box-shadow: var(--mds-card-shadow);
         display: flex;
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
         gap: 8px;
         flex-shrink: 0;
+        animation: mdsFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
     }
     .actlog-filter-controls {
         display: flex;
@@ -156,38 +191,37 @@
         flex: 1 1 320px;
         min-width: 0;
     }
-    .actlog-desktop-filters {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-    .actlog-mobile-dropdown-wrap {
-        display: none;
-    }
+    .actlog-desktop-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .actlog-mobile-dropdown-wrap { display: none; }
+
     .actlog-input,
     .actlog-select {
-        padding: 8px 12px;
-        border-radius: 9px;
-        border: 1px solid #cbd5e1;
-        background: #f8fafc;
+        height: 37px;
+        padding: 0 12px;
+        border-radius: 10px;
+        border: 1px solid var(--mds-border);
+        background: var(--mds-surface-2);
         font-size: 12px;
-        color: #1e293b;
+        color: var(--mds-text);
+        font-family: inherit;
         outline: none;
         box-sizing: border-box;
-        transition: all 0.18s ease;
+        transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
     }
+    .actlog-select { font-weight: 600; color: var(--mds-navy); cursor: pointer; }
     .actlog-input:focus,
     .actlog-select:focus {
-        border-color: #1c2a3a;
-        background: #ffffff;
-        box-shadow: 0 0 0 3px rgba(28, 42, 58, 0.08);
+        border-color: var(--mds-blue);
+        background: var(--mds-surface);
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
     }
+
     .actlog-btn-filter {
-        padding: 8px 14px;
-        border-radius: 9px;
+        height: 37px;
+        padding: 0 15px;
+        border-radius: 10px;
         border: none;
-        background: #0284c7;
+        background: linear-gradient(135deg, #1c2a3a 0%, var(--mds-blue) 100%);
         color: #ffffff;
         font-size: 11.5px;
         font-weight: 700;
@@ -195,18 +229,20 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 5px;
+        gap: 6px;
         white-space: nowrap;
+        box-shadow: 0 6px 14px rgba(2, 132, 199, 0.2);
+        transition: transform 0.16s ease;
     }
-    .actlog-btn-filter:hover {
-        background: #0369a1;
-    }
+    .actlog-btn-filter:hover { transform: translateY(-1px); }
+
     .actlog-btn-reset {
-        padding: 8px 12px;
-        border-radius: 9px;
-        border: 1px solid #cbd5e1;
-        background: #ffffff;
-        color: #475569;
+        height: 37px;
+        padding: 0 13px;
+        border-radius: 10px;
+        border: 1px solid var(--mds-border);
+        background: var(--mds-surface-2);
+        color: var(--mds-muted);
         text-decoration: none;
         font-size: 11.5px;
         font-weight: 600;
@@ -217,10 +253,7 @@
         gap: 5px;
         white-space: nowrap;
     }
-    .actlog-btn-reset:hover {
-        background: #f1f5f9;
-        color: #1e293b;
-    }
+    .actlog-btn-reset:hover { color: var(--mds-navy); }
 
     /* Table Card */
     .actlog-card {
@@ -228,377 +261,184 @@
         min-height: 0;
         min-width: 0;
         width: 100%;
-        max-width: 100%;
-        background: #ffffff;
-        border-radius: 14px;
-        border: 1px solid var(--border-color, #e2e8f0);
-        padding: 12px 16px;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        background: var(--mds-surface);
+        border-radius: 16px;
+        border: 1px solid var(--mds-border);
+        padding: 14px 16px;
+        box-shadow: var(--mds-panel-shadow);
         display: flex;
         flex-direction: column;
         overflow: hidden;
         box-sizing: border-box;
+        animation: mdsFadeUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
     }
 
+    /* Scrollbar abu polos */
     .actlog-table-scroll {
         flex: 1;
         min-height: 0;
-        overflow-y: auto;
-        overflow-x: auto;
-        border: 1px solid #f1f5f9;
-        border-radius: 10px;
-        -webkit-overflow-scrolling: touch;
-    }
-
-    .actlog-table-scroll::-webkit-scrollbar {
-        width: 6px;
-        height: 6px;
-    }
-
-    .actlog-table-scroll::-webkit-scrollbar-track {
-        background: #f1f5f9;
-        border-radius: 999px;
-    }
-
-    .actlog-table-scroll::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
-        border-radius: 999px;
-    }
-
-    .actlog-table-scroll::-webkit-scrollbar-thumb:hover {
-        background: #94a3b8;
-    }
-
-    .actlog-table {
-        width: 100%;
-        min-width: 720px;
-        border-collapse: collapse;
-        font-size: 12px;
-    }
-
-    .actlog-table thead th {
-        position: sticky;
-        top: 0;
-        z-index: 5;
-        background: #f1f5f9;
-        padding: 10px 12px;
-        font-weight: 700;
-        text-align: left;
-        color: #475569;
-        white-space: nowrap;
-        border-bottom: 1px solid #e2e8f0;
-    }
-
-    .actlog-table tbody td {
-        padding: 10px 12px;
-        vertical-align: top;
-        border-bottom: 1px solid #f1f5f9;
-    }
-
-    .actlog-table tbody tr.log-row:hover {
-        background: #f8fafc;
-    }
-
-    /* Mobile Card View (<= 640px) */
-    .actlog-mobile-list {
-        display: none;
-    }
-    .actlog-mobile-card {
-        width: 100%;
-        max-width: 100%;
-        min-width: 0;
-        box-sizing: border-box;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
+        overflow: auto;
+        border: 1px solid var(--mds-border);
         border-radius: 12px;
-        padding: 10px 12px;
-        display: flex;
-        flex-direction: column;
-        gap: 7px;
-        flex-shrink: 0;
+        background: var(--mds-surface);
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(148, 163, 184, 0.55) transparent;
     }
-    .actlog-mobile-top {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 8px;
-        min-width: 0;
+    html[data-theme="dark"] .actlog-table-scroll,
+    html.dark .actlog-table-scroll,
+    body.dark .actlog-table-scroll,
+    body.dark-mode .actlog-table-scroll {
+        scrollbar-color: rgba(148, 163, 184, 0.36) transparent;
     }
-    .actlog-mobile-meta {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        padding: 7px 8px;
-        min-width: 0;
-    }
-    .actlog-mobile-meta-item {
-        display: flex;
-        flex-direction: column;
-        gap: 1px;
-        min-width: 0;
-    }
-    .actlog-mobile-meta-label {
-        font-size: 9px;
-        font-weight: 600;
-        color: #64748b;
-        text-transform: uppercase;
-    }
-    .actlog-mobile-meta-val {
-        font-size: 11px;
+    .actlog-table-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+    .actlog-table-scroll::-webkit-scrollbar-track { background: transparent; }
+    .actlog-table-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.55); border-radius: 999px; }
+    .actlog-table-scroll::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.75); }
+    html[data-theme="dark"] .actlog-table-scroll::-webkit-scrollbar-thumb,
+    html.dark .actlog-table-scroll::-webkit-scrollbar-thumb,
+    body.dark .actlog-table-scroll::-webkit-scrollbar-thumb,
+    body.dark-mode .actlog-table-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.36); }
+
+    .actlog-table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 12px; }
+    .actlog-table thead th {
+        position: sticky; top: 0; z-index: 5;
+        background: var(--mds-surface-2);
+        padding: 11px 14px;
         font-weight: 700;
-        color: #0f172a;
-        overflow-wrap: anywhere;
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.35px;
+        text-align: left;
+        color: var(--mds-muted);
+        white-space: nowrap;
+        border-bottom: 1px solid var(--mds-border);
     }
+    .actlog-table tbody td {
+        padding: 11px 14px;
+        vertical-align: top;
+        border-bottom: 1px solid var(--mds-border);
+        color: var(--mds-text);
+    }
+    .actlog-table tbody tr.log-row { transition: background 0.14s ease; }
+    .actlog-table tbody tr.log-row:hover { background: var(--mds-surface-2); }
+
+    /* Mobile Card View */
+    .actlog-mobile-list { display: none; }
+    .actlog-mobile-card {
+        width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
+        background: var(--mds-surface); border: 1px solid var(--mds-border);
+        border-left: 4px solid var(--mds-blue); border-radius: 12px; padding: 10px 12px;
+        display: flex; flex-direction: column; gap: 7px; flex-shrink: 0;
+    }
+    .actlog-mobile-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; min-width: 0; }
+    .actlog-mobile-meta {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+        background: var(--mds-surface-2); border: 1px solid var(--mds-border);
+        border-radius: 8px; padding: 7px 8px; min-width: 0;
+    }
+    .actlog-mobile-meta-item { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .actlog-mobile-meta-label { font-size: 9px; font-weight: 600; color: var(--mds-muted); text-transform: uppercase; }
+    .actlog-mobile-meta-val { font-size: 11px; font-weight: 700; color: var(--mds-navy); overflow-wrap: anywhere; }
     .actlog-mobile-desc {
-        font-size: 11.5px;
-        color: #1e293b;
-        line-height: 1.5;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        padding: 8px 10px;
-        overflow-wrap: anywhere;
+        font-size: 11.5px; color: var(--mds-text); line-height: 1.5;
+        background: var(--mds-surface-2); border: 1px solid var(--mds-border);
+        border-radius: 8px; padding: 8px 10px; overflow-wrap: anywhere;
     }
 
     .badge-mod {
-        font-size: 10px;
-        font-weight: 700;
-        padding: 3px 9px;
-        border-radius: 999px;
-        text-transform: uppercase;
-        display: inline-block;
-        background: #e0f2fe;
-        color: #0369a1;
-        white-space: nowrap;
-        flex-shrink: 0;
+        font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+        text-transform: uppercase; display: inline-block;
+        background: var(--mds-blue-soft); color: var(--mds-blue-dark);
+        white-space: nowrap; flex-shrink: 0;
     }
-    .badge-mod-debt { background: #fef3c7; color: #b45309; }
-    .badge-mod-product { background: #dcfce7; color: #15803d; }
-    .badge-mod-employee { background: #ede9fe; color: #6d28d9; }
-    .badge-mod-backup { background: #fee2e2; color: #b91c1c; }
-    .badge-mod-order { background: #cffafe; color: #0e7490; }
-    .badge-mod-auth { background: #f1f5f9; color: #334155; }
+    .badge-mod-debt     { background: rgba(245, 158, 11, 0.16); color: #b45309; }
+    .badge-mod-product  { background: rgba(16, 185, 129, 0.16); color: #15803d; }
+    .badge-mod-employee { background: rgba(109, 40, 217, 0.14); color: #6d28d9; }
+    .badge-mod-backup   { background: rgba(239, 68, 68, 0.14); color: #b91c1c; }
+    .badge-mod-order    { background: var(--mds-blue-soft); color: var(--mds-blue-dark); }
+    .badge-mod-auth     { background: var(--mds-surface-2); color: var(--mds-muted); border: 1px solid var(--mds-border); }
 
-    /* Mode Mobile (<= 768px): KPI disembunyikan default & tombol Hide/Show KPI muncul */
+    html[data-theme="dark"] .badge-mod-debt, html.dark .badge-mod-debt, body.dark .badge-mod-debt, body.dark-mode .badge-mod-debt { color: #fcd34d; }
+    html[data-theme="dark"] .badge-mod-product, html.dark .badge-mod-product, body.dark .badge-mod-product, body.dark-mode .badge-mod-product { color: #6ee7b7; }
+    html[data-theme="dark"] .badge-mod-employee, html.dark .badge-mod-employee, body.dark .badge-mod-employee, body.dark-mode .badge-mod-employee { color: #c4b5fd; }
+    html[data-theme="dark"] .badge-mod-backup, html.dark .badge-mod-backup, body.dark .badge-mod-backup, body.dark-mode .badge-mod-backup { color: #fca5a5; }
+
     @media (max-width: 768px) {
-        .actlog-wrap {
-            padding: 10px 10px 12px;
-            gap: 8px;
-        }
+        .actlog-wrap { padding: 10px 10px 12px; gap: 8px; }
         .actlog-kpi-toggle-btn {
-            background: #ffffff;
-            color: #1c2a3a;
-            border: 1px solid #cbd5e1;
-            padding: 8px 12px;
-            border-radius: 9px;
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            white-space: nowrap;
-            transition: all 0.16s ease;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+            background: var(--mds-surface); color: var(--mds-navy); border: 1px solid var(--mds-border);
+            padding: 8px 12px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
         }
-        .actlog-kpi-toggle-btn.is-active {
-            background: #1c2a3a;
-            color: #ffffff;
-            border-color: #1c2a3a;
-        }
+        .actlog-kpi-toggle-btn.is-active { background: #1c2a3a; color: #ffffff; border-color: #1c2a3a; }
         .actlog-kpi-collapsed-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 6px;
-            background: #ffffff;
-            border: 1px dashed #cbd5e1;
-            border-radius: 12px;
-            padding: 7px 10px;
-            flex-shrink: 0;
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+            background: var(--mds-surface); border: 1px dashed var(--mds-border);
+            border-radius: 12px; padding: 7px 10px; flex-shrink: 0;
         }
-        .actlog-kpi-collapsed-bar.is-hidden {
-            display: none;
-        }
-        .actlog-quick-stats {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 5px;
-        }
+        .actlog-kpi-collapsed-bar.is-hidden { display: none; }
+        .actlog-quick-stats { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
         .actlog-quick-chip {
-            font-size: 10px;
-            font-weight: 600;
-            color: #334155;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            padding: 2px 7px;
-            border-radius: 999px;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
+            font-size: 10px; font-weight: 600; color: var(--mds-muted);
+            background: var(--mds-surface-2); border: 1px solid var(--mds-border);
+            padding: 2px 7px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px;
         }
-        .actlog-quick-chip strong {
-            color: #0f172a;
-            font-weight: 700;
-        }
-
+        .actlog-quick-chip strong { color: var(--mds-navy); font-weight: 700; }
         .actlog-kpi-wrapper {
-            display: grid;
-            grid-template-rows: 0fr;
-            opacity: 0;
-            margin-top: -8px;
-            pointer-events: none;
-            transition: grid-template-rows 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-                        opacity 0.22s ease,
-                        margin-top 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            display: grid; grid-template-rows: 0fr; opacity: 0; margin-top: -8px; pointer-events: none;
+            transition: grid-template-rows 0.28s ease, opacity 0.22s ease, margin-top 0.28s ease;
         }
-        .actlog-kpi-wrapper.is-open {
-            grid-template-rows: 1fr;
-            opacity: 1;
-            margin-top: 0;
-            pointer-events: auto;
-        }
-        .actlog-kpi-inner {
-            overflow: hidden;
-        }
-
-        .actlog-filter-card {
-            padding: 8px 10px;
-            gap: 6px;
-        }
-        .actlog-card {
-            padding: 10px 12px;
-            border-radius: 12px;
-        }
+        .actlog-kpi-wrapper.is-open { grid-template-rows: 1fr; opacity: 1; margin-top: 0; pointer-events: auto; }
+        .actlog-kpi-inner { overflow: hidden; }
+        .actlog-filter-card { padding: 10px 12px; gap: 6px; }
+        .actlog-card { padding: 10px 12px; border-radius: 14px; }
     }
 
-    /* Khusus Mobile (<= 640px): Sembunyikan filter desktop, tampilkan dropdown scrollable mobile */
     @media (max-width: 640px) {
-        .actlog-desktop-filters {
-            display: none;
-        }
-        .actlog-mobile-dropdown-wrap {
-            position: relative;
-            display: block;
-            width: 100%;
-            min-width: 0;
-        }
+        .actlog-desktop-filters { display: none; }
+        .actlog-mobile-dropdown-wrap { position: relative; display: block; width: 100%; min-width: 0; }
         .actlog-mobile-dd-trigger {
-            width: 100%;
-            padding: 8px 12px;
-            border-radius: 9px;
-            border: 1px solid #cbd5e1;
-            background: #f8fafc;
-            color: #1e293b;
-            font-size: 11.5px;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            cursor: pointer;
-            box-sizing: border-box;
+            width: 100%; height: 38px; padding: 0 12px; border-radius: 10px;
+            border: 1px solid var(--mds-border); background: var(--mds-surface-2);
+            color: var(--mds-navy); font-size: 11.5px; font-weight: 600;
+            display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer;
         }
         .actlog-mobile-dd-menu {
-            display: none;
-            position: absolute;
-            top: calc(100% + 4px);
-            left: 0;
-            right: 0;
-            z-index: 90;
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.14);
-            max-height: 220px;
-            overflow-y: auto;
-            overflow-x: hidden;
-            -webkit-overflow-scrolling: touch;
-            padding: 4px 0;
+            display: none; position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 90;
+            background: var(--mds-surface); border: 1px solid var(--mds-border); border-radius: 12px;
+            box-shadow: 0 14px 28px rgba(15, 23, 42, 0.22); max-height: 240px; overflow-y: auto; padding: 4px 0;
         }
-        .actlog-mobile-dd-menu.is-open {
-            display: block;
-        }
+        .actlog-mobile-dd-menu.is-open { display: block; }
         .actlog-mobile-dd-group {
-            padding: 5px 10px 3px;
-            font-size: 9.5px;
-            font-weight: 700;
-            text-transform: uppercase;
-            color: #64748b;
-            background: #f8fafc;
-            border-top: 1px solid #f1f5f9;
-            border-bottom: 1px solid #f1f5f9;
+            padding: 5px 12px 3px; font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+            color: var(--mds-muted); background: var(--mds-surface-2); border-top: 1px solid var(--mds-border);
         }
-        .actlog-mobile-dd-group:first-child {
-            border-top: none;
-        }
+        .actlog-mobile-dd-group:first-child { border-top: none; }
         .actlog-mobile-dd-item {
-            width: 100%;
-            border: none;
-            background: transparent;
-            text-align: left;
-            padding: 7px 12px;
-            font-size: 11.5px;
-            color: #1e293b;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+            width: 100%; border: none; background: transparent; text-align: left;
+            padding: 8px 12px; font-size: 11.5px; color: var(--mds-text); cursor: pointer;
         }
-        .actlog-mobile-dd-item:hover,
-        .actlog-mobile-dd-item.is-selected {
-            background: #e0f2fe;
-            color: #0369a1;
-            font-weight: 700;
+        .actlog-mobile-dd-item:hover, .actlog-mobile-dd-item.is-selected {
+            background: var(--mds-blue-soft); color: var(--mds-blue-dark); font-weight: 700;
         }
         .actlog-mobile-dd-date {
-            padding: 8px 10px 10px;
-            border-top: 1px solid #f1f5f9;
-            background: #f8fafc;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
+            padding: 8px 12px 10px; border-top: 1px solid var(--mds-border);
+            background: var(--mds-surface-2); display: flex; flex-direction: column; gap: 5px;
         }
-
-        .actlog-table-scroll {
-            display: none;
-        }
+        .actlog-table-scroll { display: none; }
         .actlog-mobile-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            flex: 1;
-            min-height: 0;
-            overflow-y: auto;
-            overflow-x: hidden;
-            padding-right: 2px;
-            width: 100%;
-            max-width: 100%;
-            min-width: 0;
+            display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0;
+            overflow-y: auto; overflow-x: hidden; padding-right: 2px; width: 100%;
+            scrollbar-width: thin; scrollbar-color: rgba(148, 163, 184, 0.55) transparent;
             -webkit-overflow-scrolling: touch;
         }
     }
 
     @media (max-width: 600px) {
-        .actlog-dash-header > div:first-child {
-            width: 100%;
-        }
-        .actlog-header-actions {
-            width: 100%;
-        }
-        .actlog-kpi-toggle-btn {
-            flex: 1 1 100%;
-        }
-        .actlog-btn-filter,
-        .actlog-btn-reset {
-            flex: 1 1 120px;
-        }
+        .actlog-header-left, .actlog-header-actions { width: 100%; }
+        .actlog-kpi-toggle-btn { flex: 1 1 100%; }
+        .actlog-btn-filter, .actlog-btn-reset { flex: 1 1 120px; }
     }
 </style>
 @endsection
@@ -629,13 +469,15 @@
 @endphp
 
 <div class="actlog-wrap">
-    <!-- Header -->
     <div class="actlog-dash-header">
-        <div>
-            <h2 style="font-size: 20px; font-weight: 800; color: #1e293b; margin: 0;">Log Aktivitas Sistem</h2>
-            <p style="font-size: 11.5px; color: #64748b; margin: 3px 0 0 0;">
-                Jejak audit transparan untuk bayar/cicil utang, kelola produk &amp; karyawan, transaksi/void, backup/restore, serta login/logout
-            </p>
+        <div class="actlog-header-left">
+            <div class="actlog-header-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+            <div>
+                <h2 class="actlog-title">Log Aktivitas Sistem</h2>
+                <p class="actlog-subtitle">
+                    Jejak audit transparan untuk bayar/cicil utang, kelola produk &amp; karyawan, transaksi/void, backup/restore, serta login/logout
+                </p>
+            </div>
         </div>
 
         <div class="actlog-header-actions">
@@ -646,82 +488,74 @@
         </div>
     </div>
 
-    <!-- Bar Ringkasan Cepat Saat KPI Disembunyikan di Mobile -->
     <div class="actlog-kpi-collapsed-bar" id="actlogKpiCollapsedBar">
         <div class="actlog-quick-stats">
             <span class="actlog-quick-chip">
-                <i class="fa-solid fa-clipboard-list" style="color: #4338ca;"></i>
-                Total: <strong>{{ number_format((int) ($totalLogsCount ?? 0), 0, ',', '.') }}</strong>
+                <i class="fa-solid fa-clipboard-list"></i>
+                Total: <strong class="num">{{ number_format((int) ($totalLogsCount ?? 0), 0, ',', '.') }}</strong>
             </span>
             <span class="actlog-quick-chip">
-                <i class="fa-solid fa-bolt" style="color: #0369a1;"></i>
-                Hari Ini: <strong>{{ number_format((int) ($todayLogsCount ?? 0), 0, ',', '.') }}</strong>
+                <i class="fa-solid fa-bolt" style="color: var(--mds-blue);"></i>
+                Hari Ini: <strong class="num">{{ number_format((int) ($todayLogsCount ?? 0), 0, ',', '.') }}</strong>
             </span>
             <span class="actlog-quick-chip">
-                <i class="fa-solid fa-hand-holding-dollar" style="color: #d97706;"></i>
-                Utang: <strong>{{ number_format((int) ($debtLogsCount ?? 0), 0, ',', '.') }}</strong>
+                <i class="fa-solid fa-hand-holding-dollar" style="color: #f59e0b;"></i>
+                Utang: <strong class="num">{{ number_format((int) ($debtLogsCount ?? 0), 0, ',', '.') }}</strong>
             </span>
         </div>
-        <span style="font-size: 10px; color: #64748b;">
+        <span style="font-size: 10px; color: var(--mds-muted);">
             KPI disembunyikan &bull; Klik <strong>Tampilkan KPI</strong>
         </span>
     </div>
 
-    <!-- Panel KPI: Selalu tampil di PC, bisa di-toggle di Mobile -->
     <div class="actlog-kpi-wrapper" id="actlogKpiWrapper">
         <div class="actlog-kpi-inner">
             <div class="actlog-kpi-grid">
-                <div class="actlog-kpi actlog-kpi-indigo">
+                <div class="actlog-kpi is-hero">
                     <div class="actlog-kpi-top">
-                        <span class="actlog-kpi-icon"><i class="fa-solid fa-clipboard-list"></i></span>
                         <span class="actlog-kpi-label">Total Log Tercatat</span>
+                        <span class="actlog-kpi-icon"><i class="fa-solid fa-clipboard-list"></i></span>
                     </div>
-                    <div class="actlog-kpi-value">{{ number_format((int) ($totalLogsCount ?? 0), 0, ',', '.') }}</div>
+                    <div class="actlog-kpi-value num">{{ number_format((int) ($totalLogsCount ?? 0), 0, ',', '.') }}</div>
                     <div class="actlog-kpi-sub">Seluruh jejak aktivitas sistem</div>
-                    <i class="fa-solid fa-clipboard-list actlog-kpi-wm"></i>
                 </div>
                 <div class="actlog-kpi actlog-kpi-cyan">
                     <div class="actlog-kpi-top">
-                        <span class="actlog-kpi-icon"><i class="fa-solid fa-bolt"></i></span>
                         <span class="actlog-kpi-label">Aktivitas Hari Ini</span>
+                        <span class="actlog-kpi-icon icon-cyan"><i class="fa-solid fa-bolt"></i></span>
                     </div>
-                    <div class="actlog-kpi-value">{{ number_format((int) ($todayLogsCount ?? 0), 0, ',', '.') }}</div>
+                    <div class="actlog-kpi-value num">{{ number_format((int) ($todayLogsCount ?? 0), 0, ',', '.') }}</div>
                     <div class="actlog-kpi-sub">{{ now()->translatedFormat('d M Y') }}</div>
-                    <i class="fa-solid fa-bolt actlog-kpi-wm"></i>
                 </div>
                 <div class="actlog-kpi actlog-kpi-amber">
                     <div class="actlog-kpi-top">
-                        <span class="actlog-kpi-icon"><i class="fa-solid fa-hand-holding-dollar"></i></span>
                         <span class="actlog-kpi-label">Log Bayar &amp; Cicil Utang</span>
+                        <span class="actlog-kpi-icon icon-amber"><i class="fa-solid fa-hand-holding-dollar"></i></span>
                     </div>
-                    <div class="actlog-kpi-value">{{ number_format((int) ($debtLogsCount ?? 0), 0, ',', '.') }}</div>
+                    <div class="actlog-kpi-value num">{{ number_format((int) ($debtLogsCount ?? 0), 0, ',', '.') }}</div>
                     <div class="actlog-kpi-sub">Pelaku &amp; customer tercatat</div>
-                    <i class="fa-solid fa-hand-holding-dollar actlog-kpi-wm"></i>
                 </div>
                 <div class="actlog-kpi actlog-kpi-emerald">
                     <div class="actlog-kpi-top">
-                        <span class="actlog-kpi-icon"><i class="fa-solid fa-right-to-bracket"></i></span>
                         <span class="actlog-kpi-label">Log Login &amp; Logout</span>
+                        <span class="actlog-kpi-icon icon-emerald"><i class="fa-solid fa-right-to-bracket"></i></span>
                     </div>
-                    <div class="actlog-kpi-value">{{ number_format((int) ($authLogsCount ?? 0), 0, ',', '.') }}</div>
+                    <div class="actlog-kpi-value num">{{ number_format((int) ($authLogsCount ?? 0), 0, ',', '.') }}</div>
                     <div class="actlog-kpi-sub">Riwayat akses sesi pengguna</div>
-                    <i class="fa-solid fa-right-to-bracket actlog-kpi-wm"></i>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Filter & Pencarian Bar -->
     <form method="GET" action="{{ route('activity-logs.index') }}" id="actlogFilterForm" class="actlog-filter-card">
         <div class="actlog-filter-controls">
             <div style="position: relative; min-width: 190px; flex: 1; max-width: 320px;">
-                <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 12px;"></i>
+                <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--mds-muted); font-size: 12px;"></i>
                 <input type="text" name="search" id="actlogSearchInput" value="{{ $search ?? '' }}"
                     placeholder="Cari pelaku, customer, atau aktivitas..."
                     class="actlog-input" style="width: 100%; padding-left: 33px;">
             </div>
 
-            <!-- Filter Desktop -->
             <div class="actlog-desktop-filters">
                 <select name="module" id="actlogModuleSelect" class="actlog-select">
                     @foreach($moduleLabels as $modKey => $modLabel)
@@ -731,13 +565,12 @@
                 <input type="date" name="date" id="actlogDateDesktop" value="{{ $date ?? '' }}" class="actlog-select">
             </div>
 
-            <!-- Dropdown Scrollable Khusus Mobile (<= 640px) -->
             <div class="actlog-mobile-dropdown-wrap" id="actlogMobileDropdownWrap">
                 <button type="button" class="actlog-mobile-dd-trigger" id="actlogMobileDdTrigger" onclick="toggleActlogMobileDropdown(event)" aria-expanded="false">
                     <span id="actlogMobileDdLabel">
                         {{ $activeModuleLabel }}{{ !empty($date) ? ' • ' . $date : '' }}
                     </span>
-                    <i class="fa-solid fa-chevron-down" id="actlogMobileDdChevron" style="font-size: 10px; color: #64748b;"></i>
+                    <i class="fa-solid fa-chevron-down" id="actlogMobileDdChevron" style="font-size: 10px; color: var(--mds-muted);"></i>
                 </button>
                 <div class="actlog-mobile-dd-menu" id="actlogMobileDdMenu" role="listbox">
                     <div class="actlog-mobile-dd-group">Kategori Aktivitas</div>
@@ -752,11 +585,11 @@
                     @endforeach
 
                     <div class="actlog-mobile-dd-date">
-                        <label for="actlogDateMobile" style="font-size: 10px; font-weight: 700; color: #475569; text-transform: uppercase;">
+                        <label for="actlogDateMobile" style="font-size: 10px; font-weight: 700; color: var(--mds-muted); text-transform: uppercase;">
                             Filter Tanggal
                         </label>
                         <input type="date" id="actlogDateMobile" value="{{ $date ?? '' }}" class="actlog-input"
-                            style="width: 100%; padding: 6px 10px; font-size: 11.5px;"
+                            style="width: 100%; padding: 0 10px; font-size: 11.5px;"
                             onchange="syncActlogDateFromMobile(this.value)">
                     </div>
                 </div>
@@ -770,12 +603,11 @@
             </a>
         </div>
 
-        <span style="font-size: 11.5px; color: #64748b;" id="actlogCountInfo">
-            Menampilkan <strong>{{ $logCollection->count() }}</strong> log
+        <span style="font-size: 11.5px; color: var(--mds-muted);" id="actlogCountInfo">
+            Menampilkan <strong class="num" style="color: var(--mds-navy);">{{ $logCollection->count() }}</strong> log
         </span>
     </form>
 
-    <!-- Table & Kartu Ringkasan Log -->
     <div class="actlog-card">
         <div class="actlog-table-scroll">
             <table class="actlog-table" id="actlogTable">
@@ -810,27 +642,27 @@
                         $logDesc = (string) (data_get($log, 'description') ?? '-');
                     @endphp
                     <tr class="log-row">
-                        <td style="white-space: nowrap; color: #64748b; font-size: 11px;">
+                        <td class="num" style="white-space: nowrap; color: var(--mds-muted); font-size: 11px;">
                             {{ $formattedDate }}
                         </td>
                         <td style="white-space: nowrap;">
-                            <div style="font-weight: 700; color: #1e293b;">{{ $actorName }}</div>
-                            <div style="font-size: 10px; color: #64748b; text-transform: uppercase;">{{ $actorRole }}</div>
+                            <div style="font-weight: 700; color: var(--mds-navy);">{{ $actorName }}</div>
+                            <div style="font-size: 10px; color: var(--mds-muted); text-transform: uppercase;">{{ $actorRole }}</div>
                         </td>
-                        <td style="font-weight: 600; color: #0f172a; white-space: nowrap;">
+                        <td style="font-weight: 600; color: var(--mds-text); white-space: nowrap;">
                             {{ $customerName }}
                         </td>
                         <td style="white-space: nowrap;">
                             <span class="badge-mod badge-mod-{{ $logModule }}">{{ $logModule }} &bull; {{ $logAction }}</span>
                         </td>
-                        <td style="color: #334155;">
+                        <td style="color: var(--mds-text);">
                             {{ $logDesc }}
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="5" style="text-align: center; padding: 32px; color: #94a3b8;">
-                            <i class="fa-solid fa-clipboard-list" style="font-size: 26px; display: block; margin-bottom: 8px;"></i>
+                        <td colspan="5" style="text-align: center; padding: 32px; color: var(--mds-muted);">
+                            <i class="fa-solid fa-clipboard-list" style="font-size: 26px; display: block; margin-bottom: 8px; opacity: 0.65;"></i>
                             Belum ada log aktivitas yang tercatat.
                         </td>
                     </tr>
@@ -839,7 +671,6 @@
             </table>
         </div>
 
-        <!-- Kartu Ringkas (HP <= 640px) -->
         <div class="actlog-mobile-list" id="actlogMobileList">
             @forelse($logCollection as $log)
             @php
@@ -864,10 +695,10 @@
             <div class="actlog-mobile-card">
                 <div class="actlog-mobile-top">
                     <div style="min-width: 0;">
-                        <div style="font-size: 12px; font-weight: 800; color: #0f172a; overflow-wrap: anywhere;">
+                        <div style="font-size: 12px; font-weight: 800; color: var(--mds-navy); overflow-wrap: anywhere;">
                             {{ $actorName }}
                         </div>
-                        <div style="font-size: 10px; color: #64748b; text-transform: uppercase; font-weight: 600;">
+                        <div class="num" style="font-size: 10px; color: var(--mds-muted); text-transform: uppercase; font-weight: 600;">
                             {{ $actorRole }} &bull; {{ $formattedDate }}
                         </div>
                     </div>
@@ -890,8 +721,8 @@
                 </div>
             </div>
             @empty
-            <div style="text-align: center; padding: 24px; color: #94a3b8; font-size: 12px;">
-                <i class="fa-solid fa-clipboard-list" style="font-size: 22px; display: block; margin-bottom: 6px;"></i>
+            <div style="text-align: center; padding: 24px; color: var(--mds-muted); font-size: 12px;">
+                <i class="fa-solid fa-clipboard-list" style="font-size: 22px; display: block; margin-bottom: 6px; opacity: 0.65;"></i>
                 Belum ada log aktivitas yang tercatat.
             </div>
             @endforelse
@@ -904,9 +735,7 @@
 <script>
     let isMobileActlogKpiOpen = false;
 
-    function isMobileActlogViewport() {
-        return window.innerWidth <= 768;
-    }
+    function isMobileActlogViewport() { return window.innerWidth <= 768; }
 
     function applyActlogKpiViewportState() {
         const wrapper = document.getElementById('actlogKpiWrapper');
@@ -960,9 +789,7 @@
         const willOpen = !menu.classList.contains('is-open');
         menu.classList.toggle('is-open', willOpen);
         trigger?.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-        if (chevron) {
-            chevron.className = willOpen ? 'fa-solid fa-chevron-up' : 'fa-solid fa-chevron-down';
-        }
+        if (chevron) chevron.className = willOpen ? 'fa-solid fa-chevron-up' : 'fa-solid fa-chevron-down';
     }
 
     function closeActlogMobileDropdown() {
@@ -978,9 +805,7 @@
         if (!btn) return;
         const modVal = btn.getAttribute('data-module') ?? '';
         const selectEl = document.getElementById('actlogModuleSelect');
-        if (selectEl) {
-            selectEl.value = modVal;
-        }
+        if (selectEl) selectEl.value = modVal;
 
         document.querySelectorAll('#actlogMobileDdMenu .actlog-mobile-dd-item').forEach(item => {
             item.classList.toggle('is-selected', item === btn);
@@ -993,29 +818,21 @@
 
     function syncActlogDateFromMobile(val) {
         const dateDesktop = document.getElementById('actlogDateDesktop');
-        if (dateDesktop) {
-            dateDesktop.value = val || '';
-        }
+        if (dateDesktop) dateDesktop.value = val || '';
         updateActlogMobileTriggerLabel();
     }
 
     document.addEventListener('click', function (e) {
         const ddWrap = document.getElementById('actlogMobileDropdownWrap');
-        if (ddWrap && !ddWrap.contains(e.target)) {
-            closeActlogMobileDropdown();
-        }
+        if (ddWrap && !ddWrap.contains(e.target)) closeActlogMobileDropdown();
     });
 
-    window.addEventListener('resize', function () {
-        applyActlogKpiViewportState();
-    });
+    window.addEventListener('resize', applyActlogKpiViewportState);
 
     document.addEventListener('DOMContentLoaded', function () {
         const dateDesktop = document.getElementById('actlogDateDesktop');
         const dateMobile = document.getElementById('actlogDateMobile');
-        if (dateDesktop && dateMobile) {
-            dateMobile.value = dateDesktop.value;
-        }
+        if (dateDesktop && dateMobile) dateMobile.value = dateDesktop.value;
         updateActlogMobileTriggerLabel();
         applyActlogKpiViewportState();
     });

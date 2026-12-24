@@ -1,6 +1,6 @@
 @extends('layouts.customer')
 
-@section('title', 'Profil & Pengaturan Akun - MADUSIS')
+@section('title', 'Madusis')
 
 @section('styles')
 <style>

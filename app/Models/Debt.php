@@ -19,7 +19,13 @@ class Debt extends Model
         'order_id',
         'total_debt',
         'remaining_debt',
+        'tenor_months',
+        'due_date',
         'status',
+    ];
+
+    protected $casts = [
+        'due_date' => 'date',
     ];
 
     public function customer()

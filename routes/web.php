@@ -18,16 +18,6 @@ use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\CustomerManagementController;
 use App\Http\Controllers\ActivityLogController;
 
-
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-*/
-
-/**
- * Helper Fungsi Redirect Berdasarkan Role
- */
 function redirectBasedOnRole($user) {
     if ($user->role === 'customer') {
         return redirect()->route('customer.catalog');
@@ -41,7 +31,6 @@ function redirectBasedOnRole($user) {
     return redirect()->route('cashier.index');
 }
 
-// 1. HALAMAN UTAMA (Jika sudah login, langsung lempar sesuai role. Jika belum, ke login)
 Route::get('/', function () {
     if (Auth::check()) {
         return redirectBasedOnRole(Auth::user());
@@ -49,13 +38,8 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
-// Nonaktifkan route auth bawaan laravel
 Auth::routes(['register' => false, 'reset' => false, 'verify' => false]);
 
-// ==========================================
-// ROUTE AUTENTIKASI MANUAL (LOGIN & REGISTER)
-// (Dilengkapi pengecekan: Jika sudah login, cegah masuk ke halaman login/register)
-// ==========================================
 Route::get('login', [LoginController::class, 'showLoginForm'])->name('login')->middleware('guest');
 Route::post('login', [LoginController::class, 'login']);
 Route::post('logout', [LoginController::class, 'logout'])->name('logout');
@@ -63,17 +47,11 @@ Route::post('logout', [LoginController::class, 'logout'])->name('logout');
 Route::get('/register', [CustomerAuthController::class, 'create'])->name('register')->middleware('guest');
 Route::post('/register', [CustomerAuthController::class, 'store']);
 
-// ==========================================
-// ROUTE LUPA PASSWORD & RESET PASSWORD
-// ==========================================
 Route::get('/password/reset', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
 Route::post('/password/email', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
 Route::get('/password/reset/{token}', [ResetPasswordController::class, 'showResetForm'])->name('password.reset');
 Route::post('/password/reset', [ResetPasswordController::class, 'reset'])->name('password.update');
 
-// ==========================================
-// ROUTE VERIFIKASI EMAIL
-// ==========================================
 Route::middleware(['auth'])->group(function () {
     Route::get('/email/verify', function () {
         return view('auth.verify-email');
@@ -90,28 +68,19 @@ Route::middleware(['auth'])->group(function () {
     })->middleware(['throttle:6,1'])->name('verification.send');
 });
 
-// ==========================================
-// ROUTE KATALOG PUBLIK / CUSTOMER
-// ==========================================
-Route::get('/catalog', [CustomerController::class, 'catalog'])->name('customer.catalog');
+Route::middleware(['auth'])->prefix('customer')->name('customer.')->group(function () {
+    Route::get('/catalog', [CustomerController::class, 'catalog'])->name('catalog');
+});
 
-// ==========================================
-// ROUTE UTAMA TERPROTEKSI (AUTH & VERIFIED)
-// ==========================================
 Route::middleware(['auth', 'verified'])->group(function () {
-
-    // 1. AKSES KASIR & OPERASIONAL POS
     Route::get('/cashier', [CashierController::class, 'index'])->name('cashier.index');
     Route::post('/cashier/order', [CashierController::class, 'storeOrder'])->name('cashier.order.store');
-    
-    // Manajemen Produk & Stok dari POS
+    Route::post('/cashier/orders/{id}/request-void', [CashierController::class, 'requestVoid'])->name('cashier.orders.request-void');
+
     Route::get('/cashier/product/create', [CashierController::class, 'createProduct'])->name('cashier.product.create');
     Route::post('/cashier/product', [CashierController::class, 'storeProduct'])->name('cashier.product.store');
     Route::put('/product/{id}', [CashierController::class, 'updateProduct'])->name('product.update');
 
-    // ==========================================
-    // KELOLA CUSTOMER (Owner, Admin, Kasir)
-    // ==========================================
     Route::prefix('manage-customers')->name('customer-management.')->group(function () {
         Route::get('/', [CustomerManagementController::class, 'index'])->name('index');
         Route::post('/', [CustomerManagementController::class, 'store'])->name('store');
@@ -119,8 +88,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
     Route::delete('/customer-management/{id}', [CustomerManagementController::class, 'destroy'])->name('customer-management.destroy');
 
-    
-    // Buku Utang / Bon Pelanggan
     Route::get('/debts', [DebtController::class, 'index'])->name('debts.index');
     Route::get('/debts/{id}', [DebtController::class, 'show'])->name('debts.show');
     Route::post('/debts/{id}/pay', [DebtController::class, 'pay'])->name('debts.pay');
@@ -134,25 +101,23 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('/my-account/password', [CustomerController::class, 'updatePassword'])->name('customer.account.password');
     Route::post('/cashier/orders/{id}/void', [CashierController::class, 'voidOrder'])->name('cashier.orders.void');
 
-    // Ringkasan Shift Kasir
     Route::get('/cashier/summary', [CashierController::class, 'dailySummary'])->name('cashier.summary');
-
-    // Log Aktivitas (Owner, Admin, Kasir)
     Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
 
-    // 2. AKSES KHUSUS ADMIN
     Route::middleware(['role:admin'])->prefix('admin')->group(function () {
         Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
         Route::get('/products/create', [AdminController::class, 'createProduct'])->name('admin.products.create');
         Route::get('/products/{id}/edit', [AdminController::class, 'editProduct'])->name('admin.products.edit');
-        Route::delete('/admin/products/{id}', [CashierController::class, 'deleteProduct'])->name('admin.products.destroy');
+        Route::delete('/products/{id}', [CashierController::class, 'deleteProduct'])->name('admin.products.destroy');
         Route::get('/categories/create', [AdminController::class, 'createCategory'])->name('admin.categories.create');
         Route::post('/categories', [AdminController::class, 'storeCategory'])->name('admin.categories.store');
         Route::put('/categories/{id}', [AdminController::class, 'updateCategory'])->name('admin.categories.update');
         Route::delete('/categories/{id}', [AdminController::class, 'destroyCategory'])->name('admin.categories.destroy');
+        Route::get('/void-requests', [AdminController::class, 'voidRequests'])->name('admin.void-requests.index');
+        Route::post('/void-requests/{id}/approve', [AdminController::class, 'approveVoidRequest'])->name('admin.void-requests.approve');
+        Route::post('/void-requests/{id}/reject', [AdminController::class, 'rejectVoidRequest'])->name('admin.void-requests.reject');
     });
 
-    // 3. AKSES KHUSUS OWNER
     Route::middleware(['role:owner'])->prefix('owner')->name('owner.')->group(function () {
         Route::get('/dashboard', [OwnerController::class, 'dashboard'])->name('dashboard');
         Route::get('/reports', [OwnerController::class, 'reports'])->name('reports');
@@ -163,7 +128,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::resource('employees', EmployeeController::class)->except(['show', 'edit']);
     });
 
-    // 4. AKSES KHUSUS BACKUP & RESTORE DATABASE (Admin & Owner)
     Route::prefix('database')->group(function () {
         Route::get('/backup-restore', function () {
             if (!Auth::check() || !in_array(Auth::user()->role, ['admin', 'owner'])) {

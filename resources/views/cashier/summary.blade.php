@@ -3,626 +3,656 @@
 
 @section('styles')
 <style>
-    .csh-summary-wrap {
+    :root {
+        --mds-navy: #1c2a3a;
+        --mds-navy-soft: #26394e;
+        --mds-blue: #0284c7;
+        --mds-blue-dark: #0369a1;
+        --mds-blue-soft: #e0f2fe;
+        --mds-bg: #f1f5f9;
+        --mds-surface: #ffffff;
+        --mds-surface-2: #f8fafc;
+        --mds-border: #e2e8f0;
+        --mds-text: #0f172a;
+        --mds-muted: #64748b;
+        --mds-card-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+        --mds-panel-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+    }
+
+    html[data-theme="dark"],
+    html.dark,
+    body.dark {
+        --mds-navy: #e6f0f8;
+        --mds-navy-soft: #26394e;
+        --mds-blue: #38bdf8;
+        --mds-blue-dark: #7dd3fc;
+        --mds-blue-soft: rgba(56, 189, 248, 0.16);
+        --mds-bg: #101924;
+        --mds-surface: #172433;
+        --mds-surface-2: #1e2f42;
+        --mds-border: rgba(125, 211, 252, 0.16);
+        --mds-text: #e6f0f8;
+        --mds-muted: #9ab0c6;
+        --mds-card-shadow: 0 8px 22px rgba(7, 13, 21, 0.35);
+        --mds-panel-shadow: 0 12px 30px rgba(7, 13, 21, 0.42);
+    }
+
+    @keyframes mdsFadeUp {
+        from { opacity: 0; transform: translateY(10px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes mdsTickSmooth {
+        0%   { opacity: 0.72; transform: translateY(1.5px); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes mdsPulseDot {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50%      { opacity: 0.4; transform: scale(0.82); }
+    }
+
+    .mds-shift-wrap {
         flex: 1;
         height: 100%;
         width: 100%;
         min-width: 0;
-        padding: 22px 26px;
-        background:
-            radial-gradient(circle at top right, rgba(2, 132, 199, 0.08), transparent 42%),
-            radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.07), transparent 45%),
-            #f8fafc;
+        padding: 20px 26px 26px;
+        background: transparent;
         display: flex;
         flex-direction: column;
+        gap: 16px;
         box-sizing: border-box;
         overflow: hidden;
-        gap: 14px;
         font-family: 'Poppins', sans-serif;
+        color: var(--mds-text);
     }
 
-    /* Header Glassy Modern */
-    .csh-summary-header {
+    .num { font-variant-numeric: tabular-nums; }
+
+    .mds-shift-timer {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: color 0.25s ease;
+    }
+    .mds-shift-timer.is-ticking {
+        animation: mdsTickSmooth 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mds-shift-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: #94a3b8;
+        flex-shrink: 0;
+        transition: background-color 0.25s ease;
+    }
+    .mds-shift-dot.is-active {
+        background: #10b981;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
+        animation: mdsPulseDot 1.8s ease-in-out infinite;
+    }
+
+    .mds-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
         gap: 12px;
         flex-shrink: 0;
-        min-width: 0;
+        animation: mdsFadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
-    .csh-header-actions {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 10px;
-    }
-
-    /* Tombol KPI & Bar Ringkasan: Disembunyikan di PC, Muncul di Mobile */
-    .csh-kpi-toggle-btn {
-        display: none;
-    }
-    .csh-kpi-collapsed-bar {
-        display: none;
-    }
-
-    .csh-back-btn {
-        background: linear-gradient(135deg, #1c2a3a 0%, #0284c7 100%);
+    .mds-header-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .mds-header-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
+        background: linear-gradient(135deg, #1c2a3a 0%, var(--mds-blue) 100%);
         color: #ffffff;
-        text-decoration: none;
-        padding: 9px 16px;
-        border-radius: 10px;
-        font-size: 12px;
-        font-weight: 700;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 7px;
-        white-space: nowrap;
-        box-shadow: 0 6px 14px rgba(2, 132, 199, 0.22);
-        transition: transform 0.18s ease, box-shadow 0.18s ease;
-    }
-    .csh-back-btn:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 8px 18px rgba(2, 132, 199, 0.3);
-    }
-
-    /* Wrapper KPI: Di PC selalu terbuka penuh */
-    .kpi-collapsible-wrapper {
-        display: block;
-        flex-shrink: 0;
-        min-width: 0;
-    }
-    .kpi-collapsible-inner {
-        padding: 2px 0 4px 0;
-    }
-
-    /* KPI Strip Bergaya Gradien */
-    .kpi-showcase-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 14px;
-    }
-    @media (max-width: 1150px) {
-        .kpi-showcase-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-    }
-    @media (max-width: 600px) {
-        .kpi-showcase-grid {
-            grid-template-columns: minmax(0, 1fr);
-            gap: 10px;
-        }
-    }
-    .kpi-gradient-card {
-        position: relative;
-        overflow: hidden;
-        border-radius: 16px;
-        padding: 15px 18px;
-        color: #ffffff;
-        box-shadow: 0 10px 22px rgba(15, 23, 42, 0.12);
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        min-height: 108px;
-        min-width: 0;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .kpi-gradient-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 14px 26px rgba(15, 23, 42, 0.16);
-    }
-    .kpi-grad-indigo {
-        background: linear-gradient(135deg, #5b6cf9 0%, #4653e5 100%);
-    }
-    .kpi-grad-emerald {
-        background: linear-gradient(135deg, #0ea57e 0%, #047857 100%);
-    }
-    .kpi-grad-cyan {
-        background: linear-gradient(135deg, #0694c7 0%, #0369a1 100%);
-    }
-    .kpi-grad-amber {
-        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-    }
-    .kpi-card-top {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        position: relative;
-        z-index: 2;
-    }
-    .kpi-mini-icon {
-        width: 28px;
-        height: 28px;
-        border-radius: 8px;
-        background: rgba(255, 255, 255, 0.22);
-        backdrop-filter: blur(4px);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 12px;
-        color: #ffffff;
+        font-size: 18px;
+        box-shadow: 0 8px 20px rgba(2, 132, 199, 0.25);
         flex-shrink: 0;
     }
-    .kpi-card-label {
-        font-size: 12px;
-        font-weight: 600;
-        color: rgba(255, 255, 255, 0.96);
-    }
-    .kpi-card-value {
+    .mds-title {
         font-size: 20px;
         font-weight: 800;
+        color: var(--mds-navy);
+        margin: 0;
+        letter-spacing: -0.02em;
         line-height: 1.2;
-        margin: 8px 0 4px 0;
-        position: relative;
-        z-index: 2;
-        letter-spacing: -0.3px;
-        word-break: break-word;
     }
-    .kpi-card-sub {
-        font-size: 11px;
-        color: rgba(255, 255, 255, 0.88);
-        position: relative;
-        z-index: 2;
-    }
-    .kpi-watermark-icon {
-        position: absolute;
-        right: -10px;
-        bottom: -14px;
-        font-size: 74px;
-        color: rgba(255, 255, 255, 0.14);
-        pointer-events: none;
-        z-index: 1;
-    }
-
-    /* Card Riwayat Transaksi */
-    .csh-history-card {
-        flex: 1;
-        width: 100%;
-        min-width: 0;
-        background: #ffffff;
-        border-radius: 16px;
-        border: 1px solid rgba(226, 232, 240, 0.95);
-        padding: 18px 20px;
-        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-        min-height: 0;
-        box-sizing: border-box;
-    }
-    .csh-history-top {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin-bottom: 14px;
-        border-bottom: 1px solid #f1f5f9;
-        padding-bottom: 12px;
-        flex-shrink: 0;
-        min-width: 0;
-    }
-    .csh-history-title-wrap {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        min-width: 0;
-    }
-    .csh-title-icon {
-        width: 32px;
-        height: 32px;
-        border-radius: 10px;
-        background: rgba(2, 132, 199, 0.1);
-        color: #0284c7;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 14px;
-        flex-shrink: 0;
-    }
-    .csh-filter-controls {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-        min-width: 0;
-    }
-    .csh-filter-input,
-    .csh-filter-select {
-        padding: 8px 12px;
-        border-radius: 10px;
-        border: 1px solid #cbd5e1;
-        background: #f8fafc;
-        font-size: 11.5px;
-        color: #1e293b;
-        outline: none;
-        box-sizing: border-box;
-        transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
-    }
-    .csh-filter-input:focus,
-    .csh-filter-select:focus {
-        border-color: #1c2a3a;
-        background: #ffffff;
-        box-shadow: 0 0 0 3px rgba(28, 42, 58, 0.08);
-    }
-
-    .csh-order-item {
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        padding: 14px 16px;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        flex-shrink: 0;
-        width: 100%;
-        max-width: 100%;
-        min-width: 0;
-        box-sizing: border-box;
-        overflow: hidden;
-        transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
-    }
-    .csh-order-item:hover {
-        background: #ffffff;
-        border-color: rgba(28, 42, 58, 0.25);
-        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
-    }
-    .csh-order-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 10px;
-        min-width: 0;
-    }
-    .csh-order-meta {
+    .mds-subtitle {
+        font-size: 12px;
+        color: var(--mds-muted);
+        margin: 3px 0 0;
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: 8px;
-        min-width: 0;
-        max-width: 100%;
-    }
-    .csh-order-actions {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 10px;
-        min-width: 0;
-    }
-    .csh-order-total-box {
-        text-align: right;
-        margin-right: 4px;
-    }
-    .csh-items-box {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        padding: 9px 12px;
-        min-width: 0;
-        max-width: 100%;
-        box-sizing: border-box;
-    }
-    .csh-items-list {
-        display: flex;
-        flex-direction: column;
         gap: 6px;
-        min-width: 0;
     }
-    .csh-item-chip {
-        font-size: 11px;
-        background: #f8fafc;
-        color: #334155;
-        padding: 6px 10px;
-        border-radius: 8px;
-        border: 1px solid #e2e8f0;
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 10px;
-        min-width: 0;
-        max-width: 100%;
-        box-sizing: border-box;
-    }
-    .csh-item-name {
-        min-width: 0;
-        flex: 1;
-        word-break: break-word;
-        overflow-wrap: anywhere;
-        line-height: 1.35;
-    }
-    .csh-item-price {
-        white-space: nowrap;
-        flex-shrink: 0;
+    .mds-pill-cashier {
+        background: var(--mds-blue-soft);
+        color: var(--mds-blue-dark);
         font-weight: 700;
-        color: #0f172a;
-    }
-    .csh-cash-info {
         font-size: 11px;
-        color: #64748b;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 16px;
-        padding-top: 2px;
-    }
-    .csh-btn-receipt {
-        background: #ffffff;
-        color: #1c2a3a;
-        border: 1px solid #cbd5e1;
-        font-size: 11px;
-        font-weight: 700;
-        padding: 6px 12px;
-        border-radius: 9px;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        transition: all 0.15s ease;
-    }
-    .csh-btn-receipt:hover {
-        background: #1c2a3a;
-        color: #ffffff;
-        border-color: #1c2a3a;
-    }
-    .csh-btn-void {
-        background: #fef2f2;
-        color: #dc2626;
-        border: 1px solid #fecaca;
-        font-size: 11px;
-        font-weight: 700;
-        padding: 6px 12px;
-        border-radius: 9px;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        transition: all 0.15s ease;
-    }
-    .csh-btn-void:hover {
-        background: #dc2626;
-        color: #ffffff;
-        border-color: #dc2626;
-    }
-    .badge-cashier-tag {
-        font-size: 10px;
-        font-weight: 700;
-        background: #e2e8f0;
-        color: #1e293b;
-        padding: 2px 8px;
+        padding: 2px 9px;
         border-radius: 999px;
         display: inline-flex;
         align-items: center;
         gap: 4px;
     }
+    .mds-header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .mds-btn-primary {
+        background: linear-gradient(135deg, #1c2a3a 0%, var(--mds-blue) 100%);
+        color: #ffffff;
+        text-decoration: none;
+        padding: 10px 18px;
+        border-radius: 11px;
+        font-size: 12px;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 8px 18px rgba(2, 132, 199, 0.24);
+        transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: transform;
+    }
+    .mds-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 26px rgba(2, 132, 199, 0.38); }
+    .mds-btn-primary:active { transform: scale(0.97); }
+    .mds-btn-toggle-kpi {
+        display: none;
+        background: var(--mds-surface);
+        color: var(--mds-navy);
+        border: 1px solid var(--mds-border);
+        padding: 9px 14px;
+        border-radius: 11px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s ease;
+    }
+    .mds-btn-toggle-kpi.is-active { background: #1c2a3a; color: #ffffff; border-color: #1c2a3a; }
 
-    /* Styling Custom Scrollbar */
-    .custom-scroll {
+    .kpi-collapsible-wrapper { display: block; flex-shrink: 0; }
+    .kpi-collapsed-bar { display: none; }
+    .mds-kpi-grid { display: grid; grid-template-columns: 1.35fr 1fr 1fr 1fr; gap: 14px; }
+    .mds-kpi-card {
+        background: var(--mds-surface);
+        border: 1px solid var(--mds-border);
+        border-radius: 16px;
+        padding: 16px 18px;
+        box-shadow: var(--mds-card-shadow);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+        min-height: 110px;
+        animation: mdsFadeUp 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                    border-color 0.24s ease,
+                    background-color 0.28s ease;
+        will-change: transform;
+    }
+    .mds-kpi-card:nth-child(1) { animation-delay: 0.04s; }
+    .mds-kpi-card:nth-child(2) { animation-delay: 0.09s; }
+    .mds-kpi-card:nth-child(3) { animation-delay: 0.14s; }
+    .mds-kpi-card:nth-child(4) { animation-delay: 0.19s; }
+    .mds-kpi-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 14px 30px rgba(15, 23, 42, 0.12);
+        border-color: rgba(2, 132, 199, 0.35);
+    }
+    .mds-kpi-card.is-clickable { cursor: pointer; text-align: left; width: 100%; font-family: inherit; }
+    .mds-kpi-card.is-clickable:active { transform: scale(0.985); }
+    .mds-kpi-card.is-hero {
+        background: linear-gradient(135deg, #1c2a3a 0%, #0f4c75 58%, #0284c7 100%);
+        border: none;
+        color: #ffffff;
+        box-shadow: 0 14px 28px rgba(2, 132, 199, 0.25);
+    }
+    .mds-kpi-card.is-hero:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 18px 34px rgba(2, 132, 199, 0.34);
+    }
+    .mds-kpi-card.accent-emerald { border-top: 3px solid #10b981; }
+    .mds-kpi-card.accent-blue    { border-top: 3px solid var(--mds-blue); }
+    .mds-kpi-card.accent-slate   { border-top: 3px solid #38bdf8; }
+    .mds-kpi-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; position: relative; z-index: 2; width: 100%; }
+    .mds-kpi-label { font-size: 11.5px; font-weight: 600; color: var(--mds-muted); }
+    .mds-kpi-card.is-hero .mds-kpi-label { color: rgba(255, 255, 255, 0.85); }
+    .mds-kpi-icon { width: 32px; height: 32px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+    .mds-kpi-card.is-hero .mds-kpi-icon { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+    .icon-emerald { background: rgba(16, 185, 129, 0.16); color: #10b981; }
+    .icon-blue    { background: rgba(2, 132, 199, 0.16); color: var(--mds-blue); }
+    .icon-slate   { background: rgba(148, 163, 184, 0.18); color: var(--mds-navy); }
+    .mds-kpi-value { font-size: 22px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; margin: 10px 0 4px; color: var(--mds-navy); position: relative; z-index: 2; }
+    .mds-kpi-card.is-hero .mds-kpi-value { font-size: 25px; color: #ffffff; }
+    .mds-kpi-foot { font-size: 11px; color: var(--mds-muted); position: relative; z-index: 2; display: flex; align-items: center; gap: 5px; }
+    .mds-kpi-card.is-hero .mds-kpi-foot { color: rgba(255, 255, 255, 0.8); }
+
+    .mds-history-panel {
+        flex: 1;
+        min-height: 0;
+        min-width: 0;
+        background: var(--mds-surface);
+        border: 1px solid var(--mds-border);
+        border-radius: 18px;
+        box-shadow: var(--mds-panel-shadow);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        animation: mdsFadeUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+    }
+    .mds-history-head {
+        padding: 15px 20px;
+        border-bottom: 1px solid var(--mds-border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        flex-shrink: 0;
+        background: var(--mds-surface-2);
+    }
+    .mds-history-title { display: flex; align-items: center; gap: 10px; }
+    .mds-section-badge {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: var(--mds-blue-soft);
+        color: var(--mds-blue);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+    }
+    .mds-history-title h3 { font-size: 14.5px; font-weight: 700; color: var(--mds-navy); margin: 0; }
+    .mds-history-title span { font-size: 11px; color: var(--mds-muted); }
+
+    .mds-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mds-search-wrap { position: relative; display: flex; align-items: center; }
+    .mds-search-wrap i { position: absolute; left: 12px; font-size: 12px; color: var(--mds-muted); pointer-events: none; }
+    .mds-input, .mds-select {
+        height: 37px;
+        border-radius: 10px;
+        border: 1px solid var(--mds-border);
+        background: var(--mds-surface);
+        font-size: 12px;
+        color: var(--mds-text);
+        font-family: inherit;
+        outline: none;
+    }
+    .mds-input { padding: 0 12px 0 34px; width: 220px; }
+    .mds-select { padding: 0 12px; cursor: pointer; }
+    .mds-input:focus, .mds-select:focus { border-color: var(--mds-blue); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18); }
+
+    .mds-orders-list {
+        flex: 1;
         overflow-y: auto;
         overflow-x: hidden;
-        padding-right: 5px;
-        min-width: 0;
-        -webkit-overflow-scrolling: touch;
+        padding: 16px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(2, 132, 199, 0.35) transparent;
     }
-    .custom-scroll::-webkit-scrollbar {
-        width: 6px;
+    html[data-theme="dark"] .mds-orders-list,
+    html.dark .mds-orders-list,
+    body.dark .mds-orders-list {
+        scrollbar-color: rgba(56, 189, 248, 0.38) rgba(15, 23, 42, 0.35);
     }
-    .custom-scroll::-webkit-scrollbar-track {
-        background: #f1f5f9;
-        border-radius: 10px;
+    .mds-orders-list::-webkit-scrollbar { width: 9px; }
+    .mds-orders-list::-webkit-scrollbar-track { background: transparent; margin: 6px 0; }
+    .mds-orders-list::-webkit-scrollbar-thumb {
+        background: linear-gradient(180deg, rgba(2, 132, 199, 0.36), rgba(28, 42, 58, 0.42));
+        border: 2px solid transparent;
+        background-clip: content-box;
+        border-radius: 999px;
     }
-    .custom-scroll::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
-        border-radius: 10px;
+    .mds-orders-list::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(180deg, rgba(2, 132, 199, 0.65), rgba(3, 105, 161, 0.72));
+        background-clip: content-box;
     }
-    .custom-scroll::-webkit-scrollbar-thumb:hover {
-        background: #94a3b8;
+    html[data-theme="dark"] .mds-orders-list::-webkit-scrollbar-thumb,
+    html.dark .mds-orders-list::-webkit-scrollbar-thumb,
+    body.dark .mds-orders-list::-webkit-scrollbar-thumb {
+        background: linear-gradient(180deg, rgba(56, 189, 248, 0.42), rgba(125, 211, 252, 0.25));
+        background-clip: content-box;
+    }
+    html[data-theme="dark"] .mds-orders-list::-webkit-scrollbar-thumb:hover,
+    html.dark .mds-orders-list::-webkit-scrollbar-thumb:hover,
+    body.dark .mds-orders-list::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(180deg, rgba(56, 189, 248, 0.75), rgba(125, 211, 252, 0.52));
+        background-clip: content-box;
     }
 
-    /* Modal Invoice / Struk Digital */
-    .summary-receipt-backdrop {
+    .mds-order-card {
+        position: relative;
+        overflow: visible;
+        background: var(--mds-surface);
+        border: 1px solid var(--mds-border);
+        border-left-width: 4px;
+        border-radius: 14px;
+        padding: 15px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+        animation: mdsFadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                    box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                    border-color 0.22s ease;
+        will-change: transform;
+    }
+    .mds-order-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px rgba(15, 23, 42, 0.1);
+    }
+    .mds-order-card.border-cash    { border-left-color: #10b981; }
+    .mds-order-card.border-qris    { border-left-color: var(--mds-blue); }
+    .mds-order-card.border-debt    { border-left-color: #f59e0b; }
+    .mds-order-card.border-pending { border-left-color: #f97316; background: var(--mds-surface-2); }
+    .mds-order-card.border-void    { border-left-color: #ef4444; background: var(--mds-surface-2); opacity: 0.94; }
+
+    .mds-order-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .mds-order-info { display: flex; flex-direction: column; gap: 5px; flex: 1 1 280px; min-width: 0; }
+    .mds-order-name-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+    .mds-customer-name { font-size: 14px; font-weight: 700; color: var(--mds-navy); }
+    .mds-order-submeta { font-size: 11px; color: var(--mds-muted); display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .mds-id-chip {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 10.5px;
+        background: var(--mds-surface-2);
+        border: 1px solid var(--mds-border);
+        color: var(--mds-text);
+        padding: 2px 7px;
+        border-radius: 6px;
+        font-weight: 600;
+    }
+
+    .badge-mds { font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; }
+    .badge-cash     { background: rgba(16, 185, 129, 0.16); color: #15803d; }
+    .badge-qris     { background: rgba(56, 189, 248, 0.16); color: #0369a1; }
+    .badge-debt     { background: rgba(245, 158, 11, 0.18); color: #b45309; }
+    .badge-void     { background: rgba(239, 68, 68, 0.18); color: #dc2626; }
+    .badge-pending  { background: rgba(249, 115, 22, 0.18); color: #c2410c; border: 1px solid rgba(251, 146, 60, 0.35); }
+    .badge-rejected { background: rgba(148, 163, 184, 0.16); color: var(--mds-muted); border: 1px solid var(--mds-border); }
+
+    .mds-unit-seg {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 7px;
+        overflow: hidden;
+        border: 1px solid var(--mds-border);
+        background: var(--mds-surface);
+        font-size: 10px;
+        line-height: 1;
+        vertical-align: middle;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .mds-unit-seg__mode {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 7px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+    }
+    .mds-unit-seg__unit {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 4px 7px;
+        font-weight: 600;
+        color: var(--mds-muted);
+        background: var(--mds-surface-2);
+        border-left: 1px solid var(--mds-border);
+    }
+    .mds-unit-seg.is-loose { border-color: rgba(217, 119, 6, 0.28); }
+    .mds-unit-seg.is-loose .mds-unit-seg__mode { background: rgba(245, 158, 11, 0.14); color: #b45309; }
+    .mds-unit-seg.is-pack { border-color: rgba(2, 132, 199, 0.24); }
+    .mds-unit-seg.is-pack .mds-unit-seg__mode { background: rgba(2, 132, 199, 0.1); color: var(--mds-blue-dark); }
+    .mds-unit-seg.is-plain .mds-unit-seg__mode { background: rgba(100, 116, 139, 0.1); color: var(--mds-navy); }
+    html[data-theme="dark"] .mds-unit-seg.is-loose .mds-unit-seg__mode,
+    html.dark .mds-unit-seg.is-loose .mds-unit-seg__mode,
+    body.dark .mds-unit-seg.is-loose .mds-unit-seg__mode { color: #fbbf24; }
+    html[data-theme="dark"] .mds-unit-seg.is-pack .mds-unit-seg__mode,
+    html.dark .mds-unit-seg.is-pack .mds-unit-seg__mode,
+    body.dark .mds-unit-seg.is-pack .mds-unit-seg__mode { color: #7dd3fc; }
+
+    .mds-order-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; flex-shrink: 0; }
+    .mds-total-box { text-align: right; }
+    .mds-total-val { font-size: 16px; font-weight: 800; color: var(--mds-blue); line-height: 1.2; }
+    .mds-total-val.is-void { text-decoration: line-through; color: var(--mds-muted); }
+    .mds-total-lbl { font-size: 10px; color: var(--mds-muted); }
+    .mds-actions-group { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .btn-action {
+        height: 33px;
+        padding: 0 12px;
+        border-radius: 9px;
+        font-size: 11.5px;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
+        font-family: inherit;
+        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                    box-shadow 0.2s ease,
+                    background-color 0.2s ease;
+    }
+    .btn-action:hover:not(:disabled) {
+        transform: translateY(-1.5px);
+        box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+    }
+    .btn-action:active:not(:disabled) { transform: scale(0.96); }
+    .btn-struk { background: var(--mds-surface-2); color: var(--mds-navy); border: 1px solid var(--mds-border); }
+    .btn-void-req { background: rgba(239, 68, 68, 0.14); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.32); }
+    html[data-theme="dark"] .btn-void-req,
+    html.dark .btn-void-req,
+    body.dark .btn-void-req {
+        background: rgba(248, 113, 113, 0.16);
+        color: #fecaca;
+        border-color: rgba(248, 113, 113, 0.45);
+    }
+    html[data-theme="dark"] .btn-void-req:hover:not(:disabled),
+    html.dark .btn-void-req:hover:not(:disabled),
+    body.dark .btn-void-req:hover:not(:disabled) {
+        background: rgba(239, 68, 68, 0.28);
+        color: #ffffff;
+        border-color: rgba(252, 165, 165, 0.7);
+    }
+    .btn-void-wait { background: rgba(249, 115, 22, 0.14); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.3); cursor: not-allowed; }
+
+    .mds-items-box {
+        background: var(--mds-surface-2);
+        border: 1px solid var(--mds-border);
+        border-radius: 12px;
+        padding: 10px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+    .mds-item-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; padding: 2px 0; }
+    .mds-item-row + .mds-item-row { border-top: 1px dashed rgba(148, 163, 184, 0.22); padding-top: 7px; }
+    .mds-item-main { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+    .mds-item-row .item-name { color: var(--mds-text); font-weight: 600; }
+    .mds-item-row .item-qty { color: var(--mds-muted); font-size: 11px; font-weight: 500; }
+    .mds-item-row .item-sub { font-weight: 700; color: var(--mds-navy); white-space: nowrap; }
+
+    .mds-cash-bar { display: flex; flex-wrap: wrap; gap: 14px; font-size: 11.5px; color: var(--mds-muted); padding-top: 2px; }
+    .mds-cash-bar strong { color: var(--mds-navy); }
+    .mds-cash-bar .is-change { color: #22c55e; }
+
+    .mds-void-banner { font-size: 11.5px; padding: 9px 12px; border-radius: 10px; display: flex; align-items: flex-start; gap: 8px; line-height: 1.45; }
+    .mds-void-banner.pending  { background: rgba(249, 115, 22, 0.14); border: 1px solid rgba(251, 146, 60, 0.35); color: #9a3412; }
+    .mds-void-banner.rejected { background: var(--mds-surface-2); border: 1px solid var(--mds-border); color: var(--mds-text); }
+    .mds-void-banner.approved { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(248, 113, 113, 0.35); color: #991b1b; }
+    html[data-theme="dark"] .mds-void-banner.pending,
+    html.dark .mds-void-banner.pending,
+    body.dark .mds-void-banner.pending {
+        background: rgba(249, 115, 22, 0.18);
+        border-color: rgba(251, 146, 60, 0.45);
+        color: #fdba74;
+    }
+    html[data-theme="dark"] .mds-void-banner.rejected,
+    html.dark .mds-void-banner.rejected,
+    body.dark .mds-void-banner.rejected {
+        background: rgba(148, 163, 184, 0.14);
+        border-color: rgba(148, 163, 184, 0.32);
+        color: #e2e8f0;
+    }
+    html[data-theme="dark"] .mds-void-banner.approved,
+    html.dark .mds-void-banner.approved,
+    body.dark .mds-void-banner.approved {
+        background: rgba(239, 68, 68, 0.2);
+        border-color: rgba(248, 113, 113, 0.48);
+        color: #fca5a5;
+    }
+    html[data-theme="dark"] .mds-void-banner strong,
+    html.dark .mds-void-banner strong,
+    body.dark .mds-void-banner strong { color: #ffffff; }
+
+    .mds-modal-backdrop {
         position: fixed;
         inset: 0;
-        background: rgba(15, 23, 42, 0.55);
+        background: rgba(10, 18, 28, 0.62);
         backdrop-filter: blur(4px);
         display: none;
         align-items: center;
         justify-content: center;
         z-index: 99999;
         padding: 16px;
+        opacity: 0;
+        transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .summary-receipt-card {
+    .mds-modal-backdrop.is-open { display: flex; opacity: 1; }
+    .mds-modal-backdrop.is-closing { display: flex; opacity: 0; pointer-events: none; }
+    .mds-modal-card {
         width: 100%;
-        max-width: 400px;
-        background: #ffffff;
+        max-width: 440px;
+        background: var(--mds-surface);
         border-radius: 16px;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 20px 45px rgba(28, 42, 58, 0.25);
+        border: 1px solid var(--mds-border);
+        box-shadow: 0 24px 50px rgba(7, 13, 21, 0.45);
         overflow: hidden;
         display: flex;
         flex-direction: column;
         max-height: 90vh;
+        transform: translateY(28px) scale(0.72);
+        transform-origin: var(--genie-origin-x, 50%) var(--genie-origin-y, 92%);
+        opacity: 0;
+        transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s ease;
+        will-change: transform, opacity;
     }
-    .summary-receipt-body {
-        padding: 18px 20px;
-        overflow-y: auto;
-        color: #1e293b;
+    .mds-modal-backdrop.is-open .mds-modal-card { transform: translateY(0) scale(1); opacity: 1; }
+    .mds-modal-backdrop.is-closing .mds-modal-card { transform: translateY(24px) scale(0.75); opacity: 0; }
+
+    /* Struk digital: tanpa scrollbar */
+    .mds-modal-card.is-receipt-lock {
+        max-height: none;
+        overflow: visible;
     }
-    .summary-receipt-divider {
-        border-top: 1px dashed #cbd5e1;
-        margin: 12px 0;
+    .mds-modal-card.is-receipt-lock .mds-modal-body {
+        overflow: visible;
+        max-height: none;
+        padding: 14px 18px;
     }
 
-    /* Mode Mobile (<= 768px): KPI tersembunyi default, card tidak tembus, scroll aktif */
+    .mds-modal-head { padding: 14px 18px; background: linear-gradient(135deg, #1c2a3a 0%, #0284c7 100%); color: #ffffff; display: flex; justify-content: space-between; align-items: center; }
+    .mds-modal-head.is-danger { background: linear-gradient(135deg, #991b1b 0%, #dc2626 100%); }
+    .mds-modal-head h5 { font-size: 14px; font-weight: 700; margin: 0; display: inline-flex; align-items: center; gap: 7px; }
+    .mds-modal-close { background: none; border: none; color: rgba(255, 255, 255, 0.85); font-size: 16px; cursor: pointer; }
+    .mds-modal-body { padding: 18px 20px; overflow-y: auto; font-size: 12.5px; color: var(--mds-text); }
+    .mds-modal-foot { padding: 12px 20px; background: var(--mds-surface-2); border-top: 1px solid var(--mds-border); display: flex; justify-content: flex-end; gap: 8px; }
+    .summary-receipt-divider { border-top: 1px dashed var(--mds-border); margin: 10px 0; }
+    .mds-modal-label { font-size: 11.5px; font-weight: 700; color: var(--mds-navy); display: block; margin-bottom: 6px; }
+    .mds-modal-input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--mds-border);
+        background: var(--mds-surface-2);
+        color: var(--mds-text);
+        font-size: 12px;
+        font-family: inherit;
+        outline: none;
+        box-sizing: border-box;
+    }
+    .mds-duty-item { border: 1px solid var(--mds-border); border-radius: 12px; padding: 12px 14px; background: var(--mds-surface-2); display: flex; flex-direction: column; gap: 6px; }
+    .mds-duty-top, .mds-duty-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    @media (max-width: 1120px) { .mds-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 768px) {
-        .csh-summary-wrap {
-            height: auto;
-            min-height: 100dvh;
-            overflow: visible;
-            padding: 12px 10px 28px;
-            gap: 10px;
-        }
-        .csh-summary-header {
-            padding: 12px 14px;
-            border-radius: 14px;
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-        }
-        .csh-kpi-toggle-btn {
-            background: #ffffff;
-            color: #1c2a3a;
-            border: 1px solid #cbd5e1;
-            padding: 9px 14px;
-            border-radius: 10px;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 7px;
-            transition: all 0.18s ease;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-        }
-        .csh-kpi-toggle-btn.is-active {
-            background: #1c2a3a;
-            color: #ffffff;
-            border-color: #1c2a3a;
-        }
-        .csh-kpi-collapsed-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
-            background: #ffffff;
-            border: 1px dashed #cbd5e1;
-            border-radius: 14px;
-            padding: 10px 12px;
-            flex-shrink: 0;
-        }
-        .csh-kpi-collapsed-bar.is-hidden {
-            display: none;
-        }
-        .csh-quick-stats {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 6px;
-            min-width: 0;
-        }
-        .csh-quick-chip {
-            font-size: 10.5px;
-            font-weight: 600;
-            color: #334155;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            padding: 4px 9px;
-            border-radius: 999px;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            max-width: 100%;
-        }
-        .csh-quick-chip strong {
-            color: #0f172a;
-            font-weight: 700;
-        }
-
-        .kpi-collapsible-wrapper {
-            display: grid;
-            grid-template-rows: 0fr;
-            opacity: 0;
-            margin-top: -10px;
-            pointer-events: none;
-            transition: grid-template-rows 0.32s cubic-bezier(0.16, 1, 0.3, 1),
-                        opacity 0.24s ease,
-                        margin-top 0.32s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .kpi-collapsible-wrapper.is-open {
-            grid-template-rows: 1fr;
-            opacity: 1;
-            margin-top: 0;
-            pointer-events: auto;
-        }
-        .kpi-collapsible-inner {
-            overflow: hidden;
-        }
-
-        .csh-history-card {
-            overflow: hidden;
-            padding: 12px;
-            border-radius: 14px;
-            flex: none;
-        }
-        .csh-history-card .custom-scroll {
-            overflow-y: auto;
-            overflow-x: hidden;
-            max-height: 62dvh;
-            padding-right: 2px;
-            overscroll-behavior: contain;
-        }
-    }
-
-    @media (max-width: 600px) {
-        .csh-summary-header > div:first-child {
-            width: 100%;
-        }
-        .csh-header-actions {
-            width: 100%;
-        }
-        .csh-kpi-toggle-btn,
-        .csh-back-btn {
-            flex: 1 1 140px;
-        }
-        .csh-filter-controls {
-            width: 100%;
-        }
-        .csh-filter-input,
-        .csh-filter-select {
-            flex: 1 1 140px;
-            min-width: 0;
-        }
-        .csh-order-item {
-            padding: 11px;
-        }
-        .csh-order-head {
-            align-items: flex-start;
-        }
-        .csh-order-actions {
-            width: 100%;
-            justify-content: space-between;
-            padding-top: 8px;
-            border-top: 1px dashed #e2e8f0;
-        }
-        .csh-order-total-box {
-            text-align: left;
-            margin-right: auto;
-        }
+        .mds-shift-wrap { height: auto; min-height: 100dvh; overflow: visible; padding: 12px 10px 28px; gap: 12px; }
+        .mds-btn-toggle-kpi { display: inline-flex; }
+        .kpi-collapsed-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; background: var(--mds-surface); border: 1px dashed var(--mds-border); border-radius: 12px; padding: 10px 12px; font-size: 11px; color: var(--mds-muted); }
+        .kpi-collapsed-bar.is-hidden { display: none; }
+        .kpi-collapsible-wrapper { display: grid; grid-template-rows: 0fr; opacity: 0; margin-top: -12px; pointer-events: none; transition: grid-template-rows 0.28s ease, opacity 0.22s ease, margin-top 0.28s ease; }
+        .kpi-collapsible-wrapper.is-open { grid-template-rows: 1fr; opacity: 1; margin-top: 0; pointer-events: auto; }
+        .kpi-collapsible-inner { overflow: hidden; }
+        .mds-kpi-grid { grid-template-columns: minmax(0, 1fr); }
+        .mds-history-panel { flex: none; }
+        .mds-orders-list { max-height: 64dvh; padding: 12px; }
+        .mds-input, .mds-toolbar, .mds-search-wrap, .mds-select { width: 100%; }
+        .mds-order-right { width: 100%; justify-content: space-between; padding-top: 10px; border-top: 1px dashed var(--mds-border); }
+        .mds-total-box { text-align: left; }
     }
 
     @media print {
-        body * {
-            visibility: hidden !important;
+        html, body, #app, .app-wrapper, .main-content, .page-content, .mds-shift-wrap {
+            overflow: visible !important;
+            height: auto !important;
+            position: static !important;
+            background: #ffffff !important;
+        }
+        body * { visibility: hidden !important; }
+        #summaryReceiptModal {
+            display: block !important;
+            opacity: 1 !important;
+            position: fixed !important;
+            inset: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            background: #ffffff !important;
+            backdrop-filter: none !important;
+            z-index: 2147483647 !important;
+            visibility: visible !important;
+        }
+        #summaryReceiptModal .mds-modal-card {
+            transform: none !important;
+            opacity: 1 !important;
+            max-width: 100% !important;
+            max-height: none !important;
+            box-shadow: none !important;
+            border: none !important;
+            border-radius: 0 !important;
+            background: #ffffff !important;
+            visibility: visible !important;
         }
         #summaryReceiptPrintArea, #summaryReceiptPrintArea * {
             visibility: visible !important;
+            color: #0f172a !important;
         }
         #summaryReceiptPrintArea {
-            position: fixed !important;
-            left: 0 !important;
-            top: 0 !important;
+            position: relative !important;
+            left: auto !important;
+            top: auto !important;
             width: 100% !important;
-            max-width: 100% !important;
-            margin: 0 !important;
-            padding: 12px !important;
-            box-shadow: none !important;
-            border: none !important;
+            padding: 8px 12px !important;
             background: #ffffff !important;
+            overflow: visible !important;
         }
-        .no-print {
-            display: none !important;
-        }
+        .no-print { display: none !important; }
     }
 </style>
 @endsection
@@ -632,271 +662,458 @@
     $activitiesCol = collect($recentActivities ?? []);
     $validOrdersCol = $activitiesCol->filter(fn($o) => ($o->status ?? '') !== 'cancelled');
     $txCountToday = $validOrdersCol->count();
+    $pendingVoidCount = $activitiesCol->filter(fn($o) => ($o->void_status ?? 'none') === 'pending')->count();
     $avgOrderToday = $txCountToday > 0
         ? ($validOrdersCol->sum(fn($o) => (float) ($o->total_amount ?? 0)) / $txCountToday)
         : 0;
     $activeUserName = \Illuminate\Support\Facades\Auth::user()->name ?? 'Kasir';
-    $activeCashierName = $activeUserName;
-    $isAdminView = (bool) ($isAdmin ?? ((\Illuminate\Support\Facades\Auth::user()->role ?? '') === 'admin'));
+    $currentRole = strtolower((string) ($userRole ?? optional(auth()->user())->role ?? ''));
+    $isAdminView = (bool) ($isAdmin ?? ($currentRole === 'admin'));
+    $currentMonth = $selectedMonth ?? now()->format('Y-m');
+    $currentMonthLabel = \Carbon\Carbon::createFromFormat('Y-m', $currentMonth)->translatedFormat('F Y');
+    $todayLabel = now()->translatedFormat('d M Y');
     $scopeLabel = $isAdminView ? 'Semua Kasir' : $activeUserName;
+
+    $dutyCashiersCol = collect($dutyCashiers ?? []);
+    $dutyCashierCount = $dutyCashiersCol->count();
+    $shiftStartIso = $shiftStartedAtIso ?? null;
+    $shiftStartLabel = $shiftStartLabel ?? 'Belum tercatat';
+    $isShiftActiveFlag = (bool) ($isShiftActive ?? false);
+    $initialShiftSecs = max(0, (int) ($shiftDurationSeconds ?? 0));
+
+    $resolveItemUnitMeta = function ($item) {
+        $product = $item->product ?? null;
+        $packSize = max(1, (int) ($product->pack_size ?? 1));
+        $baseUnit = trim((string) ($product->unit ?? 'pcs'));
+        $snapshotUnit = trim((string) ($item->unit_name_snapshot ?? ''));
+        $conversionQty = max(1, (int) ($item->conversion_qty ?? 1));
+
+        $unitLabel = $snapshotUnit !== '' ? $snapshotUnit : ($baseUnit !== '' ? $baseUnit : 'pcs');
+        $lowerUnit = strtolower($unitLabel);
+
+        $isLoose = $packSize > 1 && (
+            $conversionQty < $packSize ||
+            in_array($lowerUnit, ['eceran', 'batang', 'biji', 'sachet'], true)
+        );
+        $isPack = !$isLoose && $packSize > 1 && $conversionQty >= $packSize;
+
+        $modeLabel = $isLoose ? 'Eceran' : ($isPack ? 'Kemasan' : 'Satuan');
+        $modeIcon = $isLoose ? 'fa-tag' : ($isPack ? 'fa-boxes-stacked' : 'fa-cube');
+        $variantClass = $isLoose ? 'is-loose' : ($isPack ? 'is-pack' : 'is-plain');
+        $unitDetail = $unitLabel . ($conversionQty > 1 ? ' · ' . $conversionQty . 'x' : '');
+
+        return [
+            'unit_label'    => $unitLabel,
+            'conversion_qty'=> $conversionQty,
+            'pack_size'     => $packSize,
+            'is_loose'      => $isLoose,
+            'mode_label'    => $modeLabel,
+            'mode_icon'     => $modeIcon,
+            'unit_detail'   => $unitDetail,
+            'variant_class' => $variantClass,
+        ];
+    };
 @endphp
 
-<div class="csh-summary-wrap">
-    <!-- Header Halaman -->
-    <div class="csh-summary-header">
-        <div style="min-width: 0;">
-            <h2 style="font-size: 20px; font-weight: 800; color: #0f172a; margin: 0; letter-spacing: -0.3px;">Ringkasan Shift Kasir</h2>
-            <p style="font-size: 12px; color: #64748b; margin: 3px 0 0 0;">
-                @if($isAdminView)
-                    Mode Pantauan Admin: <strong style="color: #1c2a3a;">Semua Kasir</strong> &bull; {{ now()->translatedFormat('d M Y') }}
-                @else
-                    Kasir bertugas: <strong style="color: #1c2a3a;">{{ $activeUserName }}</strong> &bull; {{ now()->translatedFormat('d M Y') }}
-                @endif
-            </p>
+<div class="mds-shift-wrap">
+    <header class="mds-header">
+        <div class="mds-header-left">
+            <div class="mds-header-icon"><i class="fa-solid fa-chart-line"></i></div>
+            <div>
+                <h1 class="mds-title">Ringkasan Shift Kasir</h1>
+                <p class="mds-subtitle">
+                    <span>{{ $isAdminView ? 'Periode ' . $currentMonthLabel : now()->translatedFormat('l, d M Y') }}</span>
+                    <span>&bull;</span>
+                    <span class="mds-pill-cashier">
+                        <i class="fa-solid fa-user-check"></i>
+                        {{ $isAdminView ? 'Mode Admin: ' . $scopeLabel : $activeUserName }}
+                    </span>
+                </p>
+            </div>
         </div>
 
-        <div class="csh-header-actions">
-            <button type="button" class="csh-kpi-toggle-btn" id="toggleKpiBtn" onclick="toggleKpiPanel()" aria-expanded="false" aria-controls="kpiCollapsiblePanel">
+        <div class="mds-header-actions">
+            <button type="button" class="mds-btn-toggle-kpi" id="toggleKpiBtn" onclick="toggleKpiPanel()" aria-expanded="false">
                 <i class="fa-solid fa-chart-pie" id="toggleKpiIcon"></i>
                 <span id="toggleKpiLabel">Tampilkan KPI</span>
             </button>
-            @php
-                $activeRole = strtolower((string) ($userRole ?? optional(auth()->user())->role ?? ''));
-            @endphp
 
-            @if($activeRole === 'cashier')
-                @if(\Illuminate\Support\Facades\Route::has('cashier.index'))
-                    <a href="{{ route('cashier.index') }}" class="csh-back-btn">
-                        <i class="fa-solid fa-cash-register"></i> Kembali ke Kasir
-                    </a>
-                @endif
+            @if($currentRole === 'cashier' && \Illuminate\Support\Facades\Route::has('cashier.index'))
+                <a href="{{ route('cashier.index') }}" class="mds-btn-primary">
+                    <i class="fa-solid fa-cash-register"></i> Kembali ke Kasir
+                </a>
+            @endif
+
+            @if($isAdminView && \Illuminate\Support\Facades\Route::has('admin.void-requests.index'))
+                <a href="{{ route('admin.void-requests.index') }}" class="mds-btn-primary">
+                    <i class="fa-solid fa-file-shield"></i> Antrean Void
+                    @if($pendingVoidCount > 0)
+                        <span style="background:#ef4444;color:#fff;padding:1px 7px;border-radius:99px;font-size:10px;">{{ $pendingVoidCount }}</span>
+                    @endif
+                </a>
             @endif
         </div>
-    </div>
+    </header>
 
-    <!-- Ringkasan Cepat Saat KPI Disembunyikan di Mobile -->
-    <div class="csh-kpi-collapsed-bar" id="kpiCollapsedBar">
-        <div class="csh-quick-stats">
-            <span class="csh-quick-chip">
-                <i class="fa-solid fa-wallet" style="color: #059669;"></i>
-                Pendapatan: <strong>Rp {{ number_format($totalHarian ?? 0, 0, ',', '.') }}</strong>
-            </span>
-            <span class="csh-quick-chip">
-                <i class="fa-solid fa-book-bookmark" style="color: #d97706;"></i>
-                Utang: <strong>Rp {{ number_format($totalUtang ?? 0, 0, ',', '.') }}</strong>
-            </span>
-            <span class="csh-quick-chip">
-                <i class="fa-solid fa-receipt" style="color: #4f46e5;"></i>
-                Valid: <strong>{{ $txCountToday }} Order</strong>
-            </span>
+    <div class="kpi-collapsed-bar" id="kpiCollapsedBar">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <span>Omzet: <strong class="num" style="color:var(--mds-navy);">Rp {{ number_format($totalHarian ?? 0, 0, ',', '.') }}</strong></span>
+            @if($isAdminView)
+                <span>Kasir: <strong class="num" style="color:#10b981;">{{ $dutyCashierCount }}</strong></span>
+            @else
+                <span class="mds-shift-timer">
+                    <span class="mds-shift-dot {{ $isShiftActiveFlag ? 'is-active' : '' }}"></span>
+                    Shift: <strong class="num" id="liveShiftDurationMobile" style="color:#10b981;">0j 0m 0d</strong>
+                </span>
+            @endif
+            <span>Valid: <strong class="num">{{ $txCountToday }}</strong></span>
         </div>
-        <span style="font-size: 11px; color: #64748b;">
-            KPI disembunyikan &bull; Klik <strong>Tampilkan KPI</strong>
-        </span>
+        <span>Klik <strong>Tampilkan KPI</strong></span>
     </div>
 
-    <!-- Panel KPI -->
     <div class="kpi-collapsible-wrapper" id="kpiCollapsiblePanel">
         <div class="kpi-collapsible-inner">
-            <div class="kpi-showcase-grid">
-                <div class="kpi-gradient-card kpi-grad-emerald">
-                    <div class="kpi-card-top">
-                        <span class="kpi-mini-icon"><i class="fa-solid fa-wallet"></i></span>
-                        <span class="kpi-card-label">Pendapatan Shift Ini</span>
+            <section class="mds-kpi-grid">
+                <div class="mds-kpi-card is-hero">
+                    <div class="mds-kpi-top">
+                        <span class="mds-kpi-label">Pendapatan Hari Ini</span>
+                        <span class="mds-kpi-icon"><i class="fa-solid fa-wallet"></i></span>
                     </div>
-                    <div class="kpi-card-value">Rp {{ number_format($totalHarian ?? 0, 0, ',', '.') }}</div>
-                    <div class="kpi-card-sub">&#8599; Kas &amp; QRIS ({{ $scopeLabel }})</div>
-                    <i class="fa-solid fa-sack-dollar kpi-watermark-icon"></i>
+                    <div class="mds-kpi-value num">Rp {{ number_format($totalHarian ?? 0, 0, ',', '.') }}</div>
+                    <div class="mds-kpi-foot">Kas &amp; QRIS &bull; {{ $isAdminView ? $todayLabel : $scopeLabel }}</div>
                 </div>
 
-                <div class="kpi-gradient-card kpi-grad-amber">
-                    <div class="kpi-card-top">
-                        <span class="kpi-mini-icon"><i class="fa-solid fa-book-bookmark"></i></span>
-                        <span class="kpi-card-label">Total Sisa Utang</span>
+                @if($isAdminView)
+                    <button type="button" class="mds-kpi-card accent-emerald is-clickable" onclick="openDutyCashiersModal(this)">
+                        <div class="mds-kpi-top">
+                            <span class="mds-kpi-label">Kasir Bertugas Hari Ini</span>
+                            <span class="mds-kpi-icon icon-emerald"><i class="fa-solid fa-user-clock"></i></span>
+                        </div>
+                        <div class="mds-kpi-value num">{{ $dutyCashierCount }} Kasir</div>
+                        <div class="mds-kpi-foot">
+                            <span>Klik untuk lihat jam login &amp; omzet</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:10px;"></i>
+                        </div>
+                    </button>
+                @else
+                    <div class="mds-kpi-card accent-emerald">
+                        <div class="mds-kpi-top">
+                            <span class="mds-kpi-label">Waktu Bertugas (Shift)</span>
+                            <span class="mds-kpi-icon icon-emerald"><i class="fa-solid fa-hourglass-half"></i></span>
+                        </div>
+                        <div class="mds-kpi-value num mds-shift-timer" id="shiftTimerWrap">
+                            <span class="mds-shift-dot {{ $isShiftActiveFlag ? 'is-active' : '' }}"></span>
+                            <span id="liveShiftDuration">0j 0m 0d</span>
+                        </div>
+                        <div class="mds-kpi-foot">
+                            @if($isShiftActiveFlag)
+                                Mulai shift: <strong class="num" style="color:var(--mds-navy);">{{ $shiftStartLabel }}</strong>
+                            @else
+                                Shift berhenti (logout) &bull; <strong class="num" style="color:var(--mds-navy);">{{ $shiftStartLabel }}</strong>
+                            @endif
+                        </div>
                     </div>
-                    <div class="kpi-card-value">Rp {{ number_format($totalUtang ?? 0, 0, ',', '.') }}</div>
-                    <div class="kpi-card-sub">Bon aktif tercatat</div>
-                    <i class="fa-solid fa-clock kpi-watermark-icon"></i>
+                @endif
+
+                <div class="mds-kpi-card accent-blue">
+                    <div class="mds-kpi-top">
+                        <span class="mds-kpi-label">Transaksi Valid</span>
+                        <span class="mds-kpi-icon icon-blue"><i class="fa-solid fa-receipt"></i></span>
+                    </div>
+                    <div class="mds-kpi-value num">{{ $txCountToday }} Order</div>
+                    <div class="mds-kpi-foot">
+                        {{ $pendingVoidCount > 0 ? $pendingVoidCount . ' menunggu persetujuan void' : 'Di luar transaksi void' }}
+                    </div>
                 </div>
 
-                <div class="kpi-gradient-card kpi-grad-indigo">
-                    <div class="kpi-card-top">
-                        <span class="kpi-mini-icon"><i class="fa-solid fa-receipt"></i></span>
-                        <span class="kpi-card-label">Transaksi Valid</span>
+                <div class="mds-kpi-card accent-slate">
+                    <div class="mds-kpi-top">
+                        <span class="mds-kpi-label">Rata-rata Order</span>
+                        <span class="mds-kpi-icon icon-slate"><i class="fa-solid fa-chart-column"></i></span>
                     </div>
-                    <div class="kpi-card-value">{{ $txCountToday }} Order</div>
-                    <div class="kpi-card-sub">Di luar transaksi void</div>
-                    <i class="fa-solid fa-receipt kpi-watermark-icon"></i>
+                    <div class="mds-kpi-value num">Rp {{ number_format($avgOrderToday, 0, ',', '.') }}</div>
+                    <div class="mds-kpi-foot">{{ $isAdminView ? 'Periode ' . $currentMonthLabel : 'Per transaksi valid' }}</div>
                 </div>
-
-                <div class="kpi-gradient-card kpi-grad-cyan">
-                    <div class="kpi-card-top">
-                        <span class="kpi-mini-icon"><i class="fa-solid fa-chart-line"></i></span>
-                        <span class="kpi-card-label">Rata-Rata Order</span>
-                    </div>
-                    <div class="kpi-card-value">Rp {{ number_format($avgOrderToday, 0, ',', '.') }}</div>
-                    <div class="kpi-card-sub">Per transaksi valid</div>
-                    <i class="fa-solid fa-chart-line kpi-watermark-icon"></i>
-                </div>
-            </div>
+            </section>
         </div>
     </div>
 
-    <!-- Kontainer Transaksi Terakhir -->
-    <div class="csh-history-card">
-        <div class="csh-history-top">
-            <div class="csh-history-title-wrap">
-                <span class="csh-title-icon"><i class="fa-solid fa-clock-rotate-left"></i></span>
+    <section class="mds-history-panel">
+        <div class="mds-history-head">
+            <div class="mds-history-title">
+                <span class="mds-section-badge"><i class="fa-solid fa-clock-rotate-left"></i></span>
                 <div>
-                    <h3 style="font-size: 14px; font-weight: 700; color: #0f172a; margin: 0;">
-                        Transaksi Hari Ini ({{ $scopeLabel }})
-                    </h3>
-                    <span style="font-size: 11px; color: #64748b;">{{ $activitiesCol->count() }} total riwayat tercatat</span>
+                    <h3>{{ $isAdminView ? 'Riwayat Transaksi ' . $currentMonthLabel : 'Riwayat Transaksi Hari Ini' }}</h3>
+                    <span>{{ $activitiesCol->count() }} catatan untuk {{ $scopeLabel }}</span>
                 </div>
             </div>
 
-            <div class="csh-filter-controls">
-                <input type="text" id="shiftSearchInput" oninput="filterShiftOrders()"
-                    placeholder="Cari pelanggan / ID order..." class="csh-filter-input">
-                <select id="shiftMethodFilter" onchange="filterShiftOrders()" class="csh-filter-select">
-                    <option value="">Semua Metode</option>
+            <div class="mds-toolbar">
+                @if($isAdminView)
+                    <input type="month" id="shiftMonthFilter" name="month" value="{{ $currentMonth }}" onchange="submitAdminSummaryFilter()" class="mds-select">
+                    <select id="shiftCashierFilter" name="cashier_id" onchange="submitAdminSummaryFilter()" class="mds-select">
+                        <option value="">Semua Kasir</option>
+                        @foreach($cashierOptions ?? [] as $cashier)
+                            <option value="{{ $cashier->id }}" {{ (string) ($selectedCashierId ?? '') === (string) $cashier->id ? 'selected' : '' }}>
+                                {{ $cashier->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                @endif
+
+                <div class="mds-search-wrap">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="shiftSearchInput" oninput="filterShiftOrders()" placeholder="Cari pelanggan atau ID order..." class="mds-input">
+                </div>
+
+                <select id="shiftMethodFilter" onchange="filterShiftOrders()" class="mds-select">
+                    <option value="">Semua Status &amp; Metode</option>
                     <option value="cash">CASH</option>
                     <option value="qris">QRIS</option>
                     <option value="debt">DEBT</option>
-                    <option value="cancelled">VOID</option>
+                    <option value="void_pending">Menunggu Void</option>
+                    <option value="cancelled">VOID / Dibatalkan</option>
                 </select>
             </div>
         </div>
 
-        <!-- List Transaksi -->
-        <div class="custom-scroll" id="shiftOrdersList" style="flex: 1; display: flex; flex-direction: column; gap: 12px;">
+        <div class="mds-orders-list" id="shiftOrdersList">
             @forelse($activitiesCol as $order)
-            @php
-                $orderFilterTag = $order->status === 'cancelled' ? 'cancelled' : strtolower((string) $order->payment_method);
-                $servedByCashier = $order->cashier->name ?? $activeCashierName;
-            @endphp
-            <div class="csh-order-item shift-order-card"
-                data-search="{{ strtolower(($order->user->name ?? 'pelanggan umum') . ' ' . $order->id . ' ' . $servedByCashier) }}"
-                data-tag="{{ $orderFilterTag }}">
-                <div class="csh-order-head">
-                    <div class="csh-order-meta">
-                        <span style="font-size: 13px; font-weight: 700; color: #0f172a;">
-                            {{ $order->user->name ?? 'Pelanggan Umum' }}
-                        </span>
-                        @if($order->status === 'cancelled')
-                            <span style="font-size: 10px; font-weight: 700; background: #fee2e2; color: #dc2626; padding: 3px 9px; border-radius: 999px;">CANCELLED (VOID)</span>
-                        @elseif($order->payment_method === 'cash')
-                            <span style="font-size: 10px; font-weight: 700; background: #dcfce7; color: #16a34a; padding: 3px 9px; border-radius: 999px;">CASH</span>
-                        @elseif($order->payment_method === 'debt')
-                            <span style="font-size: 10px; font-weight: 700; background: #fef9c3; color: #ca8a04; padding: 3px 9px; border-radius: 999px;">DEBT</span>
-                        @else
-                            <span style="font-size: 10px; font-weight: 700; background: #e0f2fe; color: #0284c7; padding: 3px 9px; border-radius: 999px;">QRIS</span>
-                        @endif
-                        <span class="badge-cashier-tag">
-                            <i class="fa-solid fa-user-tie"></i> Kasir: {{ $servedByCashier }}
-                        </span>
-                        <span style="font-size: 11px; color: #64748b;">
-                            &bull; Order <strong>#{{ $order->id }}</strong> &bull; {{ optional($order->created_at)->format('H:i:s') }} WIB
-                        </span>
+                @php
+                    $isCancelled = $order->status === 'cancelled';
+                    $voidStatus = $order->void_status ?? 'none';
+                    $latestVoid = $order->latestVoidRequest ?? null;
+                    $orderFilterTag = $isCancelled
+                        ? 'cancelled'
+                        : ($voidStatus === 'pending' ? 'void_pending' : strtolower((string) $order->payment_method));
+                    $cardBorderClass = $isCancelled
+                        ? 'border-void'
+                        : ($voidStatus === 'pending' ? 'border-pending' : 'border-' . strtolower((string) $order->payment_method));
+                    $servedByCashier = $order->cashier->name ?? $activeUserName;
+                @endphp
+
+                <article class="mds-order-card shift-order-card {{ $cardBorderClass }}"
+                    data-order-id="{{ $order->id }}"
+                    data-search="{{ strtolower(($order->user->name ?? 'pelanggan umum') . ' ' . $order->id . ' ' . $servedByCashier) }}"
+                    data-tag="{{ $orderFilterTag }}">
+
+                    <div class="mds-order-top">
+                        <div class="mds-order-info">
+                            <div class="mds-order-name-row">
+                                <span class="mds-customer-name">{{ $order->user->name ?? 'Pelanggan Umum' }}</span>
+                                @if($isCancelled)
+                                    <span class="badge-mds badge-void"><i class="fa-solid fa-ban"></i> VOID</span>
+                                @elseif($order->payment_method === 'cash')
+                                    <span class="badge-mds badge-cash">CASH</span>
+                                @elseif($order->payment_method === 'debt')
+                                    <span class="badge-mds badge-debt">DEBT</span>
+                                @else
+                                    <span class="badge-mds badge-qris">QRIS</span>
+                                @endif
+                                @if(!$isCancelled && $voidStatus === 'pending')
+                                    <span class="badge-mds badge-pending"><i class="fa-regular fa-clock"></i> Menunggu Void</span>
+                                @elseif(!$isCancelled && $voidStatus === 'rejected')
+                                    <span class="badge-mds badge-rejected">Void Ditolak</span>
+                                @endif
+                            </div>
+
+                            <div class="mds-order-submeta">
+                                <span class="mds-id-chip">#{{ $order->id }}</span>
+                                <span>&bull;</span>
+                                <span><i class="fa-solid fa-user-tie"></i> {{ $servedByCashier }}</span>
+                                <span>&bull;</span>
+                                <span class="num">{{ optional($order->created_at)->format($isAdminView ? 'd/m H:i:s' : 'H:i:s') }} WIB</span>
+                            </div>
+                        </div>
+
+                        <div class="mds-order-right">
+                            <div class="mds-total-box">
+                                <div class="mds-total-val num {{ $isCancelled ? 'is-void' : '' }}">
+                                    Rp {{ number_format($order->total_amount, 0, ',', '.') }}
+                                </div>
+                                <div class="mds-total-lbl">Total Belanja</div>
+                            </div>
+
+                            <div class="mds-actions-group">
+                                <button type="button" onclick="openOrderReceipt('{{ $order->id }}', this)" class="btn-action btn-struk">
+                                    <i class="fa-solid fa-print"></i> Struk
+                                </button>
+                                @if(!$isCancelled)
+                                    @if($isAdminView)
+                                        <button type="button" onclick="openVoidModal('{{ $order->id }}', this)" class="btn-action btn-void-req">
+                                            <i class="fa-solid fa-ban"></i> Void
+                                        </button>
+                                    @elseif($voidStatus === 'pending')
+                                        <button type="button" class="btn-action btn-void-wait" disabled>
+                                            <i class="fa-regular fa-clock"></i> Menunggu
+                                        </button>
+                                    @else
+                                        <button type="button" onclick="openRequestVoidModal('{{ $order->id }}', this)" class="btn-action btn-void-req">
+                                            <i class="fa-solid fa-rotate-left"></i> Ajukan Void
+                                        </button>
+                                    @endif
+                                @endif
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="csh-order-actions">
-                        <div class="csh-order-total-box">
-                            <span style="font-size: 14px; font-weight: 800; color: #0284c7;">
-                                Rp {{ number_format($order->total_amount, 0, ',', '.') }}
-                            </span>
-                            <span style="display: block; font-size: 9.5px; color: #94a3b8;">Total Belanja</span>
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <button type="button" onclick="openOrderReceipt('{{ $order->id }}')" class="csh-btn-receipt">
-                                <i class="fa-solid fa-print"></i> Struk
-                            </button>
-                        @php
-                            $currentRole = strtolower((string) ($userRole ?? optional(auth()->user())->role ?? ''));
-                            $isAdminUser = in_array($currentRole, ['admin'], true);
-                        @endphp
-
-                        @if($isAdminUser && $order->status !== 'cancelled')
-                            <button type="button" onclick="openVoidModal('{{ $order->id }}')" class="csh-btn-void">
-                                <i class="fa-solid fa-ban"></i> Void
-                            </button>
-                        @endif
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Detail Barang yang Dibeli -->
-                <div class="csh-items-box">
-                    <span style="font-size: 10px; font-weight: 700; color: #475569; display: block; margin-bottom: 6px;">Item Dibeli:</span>
-                    <div class="csh-items-list">
+                    <div class="mds-items-box">
                         @forelse($order->orderItems as $item)
-                            <div class="csh-item-chip">
-                                <span class="csh-item-name">
-                                    <strong>{{ $item->product->name ?? 'Produk Dihapus' }}</strong> ({{ $item->quantity }}x)
-                                </span>
-                                <span class="csh-item-price">
-                                    Rp {{ number_format($item->subtotal, 0, ',', '.') }}
-                                </span>
+                            @php $unitMeta = $resolveItemUnitMeta($item); @endphp
+                            <div class="mds-item-row">
+                                <div class="mds-item-main">
+                                    <span class="item-name">{{ $item->product->name ?? 'Produk Dihapus' }}</span>
+                                    <span class="item-qty num">&times; {{ $item->quantity }}</span>
+                                    <span class="mds-unit-seg {{ $unitMeta['variant_class'] }}">
+                                        <span class="mds-unit-seg__mode">
+                                            <i class="fa-solid {{ $unitMeta['mode_icon'] }}"></i>
+                                            {{ $unitMeta['mode_label'] }}
+                                        </span>
+                                        <span class="mds-unit-seg__unit">{{ $unitMeta['unit_detail'] }}</span>
+                                    </span>
+                                </div>
+                                <span class="item-sub num">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</span>
                             </div>
                         @empty
-                            <span style="font-size: 10px; color: #94a3b8; font-style: italic;">Rincian item tidak ditemukan</span>
+                            <span style="font-size: 11px; color: var(--mds-muted); font-style: italic;">Rincian item tidak ditemukan.</span>
                         @endforelse
                     </div>
-                </div>
 
-                <!-- Info Pembayaran Tunai -->
-                @if($order->payment_method === 'cash')
-                <div class="csh-cash-info">
-                    <span>Bayar: <strong style="color: #1e293b;">Rp {{ number_format($order->paid_amount, 0, ',', '.') }}</strong></span>
-                    <span>Kembalian: <strong style="color: #16a34a;">Rp {{ number_format($order->change_amount, 0, ',', '.') }}</strong></span>
-                </div>
-                @endif
-            </div>
+                    @if($order->payment_method === 'cash' && !$isCancelled)
+                        <div class="mds-cash-bar num">
+                            <span>Bayar: <strong>Rp {{ number_format($order->paid_amount, 0, ',', '.') }}</strong></span>
+                            <span>Kembalian: <strong class="is-change">Rp {{ number_format($order->change_amount, 0, ',', '.') }}</strong></span>
+                        </div>
+                    @endif
 
-            <!-- Modal Otorisasi Password Owner/Admin -->
-            @if($order->status !== 'cancelled')
-            <div id="voidModal-{{ $order->id }}" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(3px); z-index: 99999; align-items: center; justify-content: center; padding: 16px;">
-                <div style="background: #fff; width: 100%; max-width: 400px; border-radius: 14px; overflow: hidden; box-shadow: 0 18px 36px rgba(15, 23, 42, 0.25);">
-                    <form action="{{ route('cashier.orders.void', $order->id) }}" method="POST">
-                        @csrf
-                        <div style="background: #dc2626; color: #fff; padding: 13px 18px; display: flex; justify-content: space-between; align-items: center;">
-                            <h5 style="font-size: 14px; font-weight: 700; margin: 0;">Konfirmasi Pembatalan (Void)</h5>
-                            <button type="button" onclick="closeVoidModal('{{ $order->id }}')" style="background: none; border: none; color: #fff; font-size: 16px; cursor: pointer;">
-                                <i class="fa-solid fa-xmark"></i>
-                            </button>
+                    @if(!$isCancelled && $voidStatus === 'pending')
+                        <div class="mds-void-banner pending">
+                            <i class="fa-regular fa-clock" style="margin-top:2px;"></i>
+                            <div><strong>Menunggu persetujuan admin.</strong> Alasan: {{ $order->void_reason ?? ($latestVoid->reason ?? '-') }}</div>
                         </div>
-                        <div style="padding: 18px 20px;">
-                            <p style="font-size: 12px; color: #64748b; margin-bottom: 14px;">
-                                Transaksi ID: <strong>{{ $order->id }}</strong> senilai <strong>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</strong> akan dibatalkan dan stok produk akan dikembalikan otomatis.
-                            </p>
-                            <div>
-                                <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px;">Password Owner / Admin:</label>
-                                <input type="password" name="owner_password" required placeholder="Masukkan password otorisasi..."
-                                    style="width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 12px; outline: none; box-sizing: border-box;">
-                            </div>
+                    @elseif(!$isCancelled && $voidStatus === 'rejected')
+                        <div class="mds-void-banner rejected">
+                            <i class="fa-solid fa-circle-info" style="margin-top:2px;"></i>
+                            <div><strong>Pengajuan void ditolak.</strong> @if(!empty($latestVoid?->review_note)) Catatan: {{ $latestVoid->review_note }} @endif</div>
                         </div>
-                        <div style="padding: 12px 20px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 10px;">
-                            <button type="button" onclick="closeVoidModal('{{ $order->id }}')" style="padding: 7px 13px; background: #e2e8f0; color: #1e293b; border: none; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;">Tutup</button>
-                            <button type="submit" style="padding: 7px 14px; background: #dc2626; color: #fff; border: none; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;">Setujui &amp; Batalkan</button>
+                    @elseif($isCancelled && !empty($order->void_reason))
+                        <div class="mds-void-banner approved">
+                            <i class="fa-solid fa-ban" style="margin-top:2px;"></i>
+                            <div><strong>Transaksi di-void.</strong> Alasan: {{ $order->void_reason }}</div>
                         </div>
-                    </form>
-                </div>
-            </div>
-            @endif
+                    @endif
+                </article>
             @empty
-            <div style="text-align: center; padding: 40px; color: #94a3b8;">
-                <i class="fa-solid fa-receipt" style="font-size: 28px; margin-bottom: 8px; display: block;"></i>
-                Belum ada transaksi {{ $isAdminView ? 'dari kasir manapun' : 'oleh ' . $activeUserName }} hari ini.
-            </div>
+                <div style="text-align:center;padding:48px 20px;color:var(--mds-muted);">
+                    <i class="fa-solid fa-receipt" style="font-size:32px;margin-bottom:10px;display:block;opacity:0.5;"></i>
+                    <strong style="color:var(--mds-navy);display:block;margin-bottom:4px;">Belum ada transaksi pada periode ini</strong>
+                    Riwayat transaksi {{ $isAdminView ? 'untuk ' . $currentMonthLabel : 'oleh ' . $activeUserName }} akan muncul di sini.
+                </div>
             @endforelse
         </div>
-    </div>
+    </section>
 </div>
 @endsection
 
 @section('modals')
+@foreach($activitiesCol as $order)
+    @php
+        $isCancelled = $order->status === 'cancelled';
+        $voidStatus = $order->void_status ?? 'none';
+    @endphp
+    @if(!$isCancelled && !$isAdminView && $voidStatus !== 'pending' && \Illuminate\Support\Facades\Route::has('cashier.orders.request-void'))
+        <div id="requestVoidModal-{{ $order->id }}" class="mds-modal-backdrop">
+            <div class="mds-modal-card">
+                <form action="{{ route('cashier.orders.request-void', $order->id) }}" method="POST">
+                    @csrf
+                    <div class="mds-modal-head is-danger">
+                        <h5><i class="fa-solid fa-rotate-left"></i> Ajukan Void Transaksi</h5>
+                        <button type="button" class="mds-modal-close" onclick="closeRequestVoidModal('{{ $order->id }}')"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="mds-modal-body">
+                        <p style="margin:0 0 12px;line-height:1.5;">
+                            Order <strong class="mds-id-chip">#{{ $order->id }}</strong> senilai
+                            <strong class="num" style="color:var(--mds-navy);">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</strong>
+                            akan masuk ke antrean persetujuan admin.
+                        </p>
+                        <label class="mds-modal-label">Alasan Pengajuan Void:</label>
+                        <textarea name="reason" rows="3" required minlength="10" maxlength="500" class="mds-modal-input"></textarea>
+                    </div>
+                    <div class="mds-modal-foot">
+                        <button type="button" class="btn-action btn-struk" onclick="closeRequestVoidModal('{{ $order->id }}')">Batal</button>
+                        <button type="submit" class="btn-action" style="background:#dc2626;color:#fff;border:none;">Kirim Pengajuan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+
+    @if(!$isCancelled && $isAdminView)
+        <div id="voidModal-{{ $order->id }}" class="mds-modal-backdrop">
+            <div class="mds-modal-card">
+                <form action="{{ route('cashier.orders.void', $order->id) }}" method="POST">
+                    @csrf
+                    <div class="mds-modal-head is-danger">
+                        <h5><i class="fa-solid fa-ban"></i> Konfirmasi Void (Admin)</h5>
+                        <button type="button" class="mds-modal-close" onclick="closeVoidModal('{{ $order->id }}')"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="mds-modal-body">
+                        <p style="margin:0 0 12px;">Transaksi <strong>#{{ $order->id }}</strong> akan dibatalkan dan stok dikembalikan otomatis.</p>
+                        <label class="mds-modal-label">Password Otorisasi Owner / Admin:</label>
+                        <input type="password" name="owner_password" required class="mds-modal-input">
+                    </div>
+                    <div class="mds-modal-foot">
+                        <button type="button" class="btn-action btn-struk" onclick="closeVoidModal('{{ $order->id }}')">Tutup</button>
+                        <button type="submit" class="btn-action" style="background:#dc2626;color:#fff;border:none;">Setujui &amp; Batalkan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+@endforeach
+
+@if($isAdminView)
+<div id="dutyCashiersModal" class="mds-modal-backdrop">
+    <div class="mds-modal-card">
+        <div class="mds-modal-head">
+            <h5><i class="fa-solid fa-user-clock"></i> Kasir Bertugas Hari Ini</h5>
+            <button type="button" class="mds-modal-close" onclick="closeDutyCashiersModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="mds-modal-body" style="display:flex;flex-direction:column;gap:10px;">
+            @forelse($dutyCashiersCol as $dc)
+                @php
+                    $loginAt = $dc['login_at'] ?? null;
+                    $logoutAt = $dc['logout_at'] ?? null;
+                    $isActiveShift = !empty($dc['is_active']) || ($loginAt && !$logoutAt);
+                    $shiftRange = ($loginAt ?: '-') . ' - ' . ($logoutAt ?: ($isActiveShift ? 'Masih Aktif' : '-'));
+                @endphp
+                <div class="mds-duty-item">
+                    <div class="mds-duty-top">
+                        <strong style="font-size:13px;color:var(--mds-navy);">{{ $dc['name'] ?? 'Kasir' }}</strong>
+                        <span class="badge-mds {{ $isActiveShift ? 'badge-cash' : 'badge-rejected' }}">{{ $isActiveShift ? 'Aktif' : 'Selesai' }}</span>
+                    </div>
+                    <div class="mds-duty-meta">
+                        <span>Shift: <strong class="num">{{ $shiftRange }}</strong></span>
+                        <span class="num">{{ $dc['order_count'] ?? 0 }} order</span>
+                    </div>
+                    <div class="mds-duty-meta">
+                        <span>Pendapatan hari ini</span>
+                        <strong class="num" style="color:var(--mds-blue);">Rp {{ number_format($dc['revenue'] ?? 0, 0, ',', '.') }}</strong>
+                    </div>
+                </div>
+            @empty
+                <div style="text-align:center;padding:24px 12px;color:var(--mds-muted);">Belum ada kasir tercatat hari ini.</div>
+            @endforelse
+        </div>
+        <div class="mds-modal-foot">
+            <button type="button" class="btn-action btn-struk" onclick="closeDutyCashiersModal()">Tutup</button>
+        </div>
+    </div>
+</div>
+@endif
+
 @php
-    $receiptPayload = $activitiesCol->mapWithKeys(function ($ord) {
+    $receiptPayload = $activitiesCol->mapWithKeys(function ($ord) use ($resolveItemUnitMeta) {
         return [
             $ord->id => [
                 'id' => $ord->id,
@@ -908,12 +1125,18 @@
                 'total_amount' => (float) $ord->total_amount,
                 'paid_amount' => (float) $ord->paid_amount,
                 'change_amount' => (float) $ord->change_amount,
-                'items' => collect($ord->orderItems ?? [])->map(function ($it) {
+                'items' => collect($ord->orderItems ?? [])->map(function ($it) use ($resolveItemUnitMeta) {
+                    $meta = $resolveItemUnitMeta($it);
                     return [
                         'name' => $it->product->name ?? 'Produk Dihapus',
                         'quantity' => (int) $it->quantity,
                         'price' => (float) $it->price,
                         'subtotal' => (float) $it->subtotal,
+                        'unit_label' => $meta['unit_label'],
+                        'mode_label' => $meta['mode_label'],
+                        'mode_icon' => $meta['mode_icon'],
+                        'unit_detail' => $meta['unit_detail'],
+                        'variant_class' => $meta['variant_class'],
                     ];
                 })->values()->all(),
             ],
@@ -921,67 +1144,38 @@
     })->all();
 @endphp
 
-<div id="summaryReceiptModal" class="summary-receipt-backdrop" data-orders="{{ json_encode($receiptPayload) }}">
-    <div class="summary-receipt-card">
-        <div class="no-print" style="background: #1c2a3a; color: #ffffff; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between;">
-            <div style="display: flex; align-items: center; gap: 8px;">
-                <i class="fa-solid fa-file-invoice"></i>
-                <span style="font-size: 13px; font-weight: 700;">Invoice &amp; Struk Digital</span>
-            </div>
-            <button type="button" onclick="closeOrderReceipt()" style="background: none; border: none; color: #cbd5e1; font-size: 16px; cursor: pointer;">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
+<div id="summaryReceiptModal" class="mds-modal-backdrop" data-orders="{{ json_encode($receiptPayload) }}">
+    <div class="mds-modal-card is-receipt-lock" style="max-width: 390px;">
+        <div class="mds-modal-head no-print">
+            <h5><i class="fa-solid fa-file-invoice"></i> Invoice &amp; Struk Digital</h5>
+            <button type="button" class="mds-modal-close" onclick="closeOrderReceipt()"><i class="fa-solid fa-xmark"></i></button>
         </div>
 
-        <div id="summaryReceiptPrintArea" class="summary-receipt-body">
-            <div style="text-align: center; margin-bottom: 10px;">
-                <div style="font-size: 16px; font-weight: 800; color: #1c2a3a; letter-spacing: 0.5px;">MADUSIS</div>
-                <div style="font-size: 11px; color: #64748b;">Struk Pembayaran &amp; Invoice Digital</div>
-                <div style="font-size: 10px; color: #64748b; margin-top: 2px;">
-                    No. Order: <strong id="rcptOrderId">-</strong>
-                </div>
-                <div style="font-size: 10px; color: #64748b;" id="rcptOrderTime">-</div>
-                <div id="rcptVoidBadge" style="display: none; margin-top: 6px;">
-                    <span style="font-size: 10px; font-weight: 700; background: #fee2e2; color: #dc2626; padding: 2px 8px; border-radius: 6px;">CANCELLED (VOID)</span>
-                </div>
+        <div id="summaryReceiptPrintArea" class="mds-modal-body">
+            <div style="text-align:center;margin-bottom:8px;">
+                <div style="font-size:16px;font-weight:800;color:var(--mds-navy);">MADUSIS</div>
+                <div style="font-size:10.5px;color:var(--mds-muted);">Struk Pembayaran &amp; Invoice Digital</div>
+                <div style="font-size:10px;color:var(--mds-muted);margin-top:2px;">No. Order: <strong id="rcptOrderId" class="num">-</strong></div>
+                <div style="font-size:10px;color:var(--mds-muted);" id="rcptOrderTime">-</div>
+                <div id="rcptVoidBadge" style="display:none;margin-top:5px;"><span class="badge-mds badge-void">CANCELLED (VOID)</span></div>
             </div>
-
             <div class="summary-receipt-divider"></div>
-
-            <div style="font-size: 11px; display: flex; flex-direction: column; gap: 4px;">
-                <div style="display: flex; justify-content: space-between;">
-                    <span style="color: #64748b;">Kasir</span>
-                    <strong style="color: #1e293b;" id="rcptCashierName">-</strong>
-                </div>
-                <div style="display: flex; justify-content: space-between;">
-                    <span style="color: #64748b;">Pelanggan</span>
-                    <strong style="color: #1e293b;" id="rcptCustomerName">-</strong>
-                </div>
-                <div style="display: flex; justify-content: space-between;">
-                    <span style="color: #64748b;">Metode Bayar</span>
-                    <strong style="color: #1c2a3a; text-transform: uppercase;" id="rcptPaymentMethod">-</strong>
-                </div>
+            <div style="font-size:11px;display:flex;flex-direction:column;gap:3px;">
+                <div style="display:flex;justify-content:space-between;"><span style="color:var(--mds-muted);">Kasir</span><strong id="rcptCashierName">-</strong></div>
+                <div style="display:flex;justify-content:space-between;"><span style="color:var(--mds-muted);">Pelanggan</span><strong id="rcptCustomerName">-</strong></div>
+                <div style="display:flex;justify-content:space-between;"><span style="color:var(--mds-muted);">Metode</span><strong id="rcptPaymentMethod" style="color:var(--mds-blue);text-transform:uppercase;">-</strong></div>
             </div>
-
             <div class="summary-receipt-divider"></div>
-            <div id="rcptItemsList" style="display: flex; flex-direction: column; gap: 8px;"></div>
+            <div id="rcptItemsList" style="display:flex;flex-direction:column;gap:6px;"></div>
             <div class="summary-receipt-divider"></div>
-            <div id="rcptTotalsBox" style="font-size: 11px; display: flex; flex-direction: column; gap: 5px;"></div>
+            <div id="rcptTotalsBox" class="num" style="font-size:11px;display:flex;flex-direction:column;gap:4px;"></div>
             <div class="summary-receipt-divider"></div>
-
-            <div style="text-align: center; font-size: 10px; color: #64748b;">
-                Terima kasih telah berbelanja di <strong>Madusis</strong>.<br>
-                Simpan struk ini sebagai bukti transaksi yang sah.
-            </div>
+            <div style="text-align:center;font-size:10px;color:var(--mds-muted);">Terima kasih telah berbelanja di <strong style="color:var(--mds-navy);">Madusis</strong>.</div>
         </div>
 
-        <div class="no-print" style="padding: 12px 20px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; gap: 10px;">
-            <button type="button" onclick="closeOrderReceipt()" style="flex: 1; padding: 9px 12px; border-radius: 10px; border: 1px solid #cbd5e1; background: #ffffff; color: #1c2a3a; font-size: 12px; font-weight: 600; cursor: pointer;">
-                Tutup
-            </button>
-            <button type="button" onclick="window.print()" style="flex: 1.5; padding: 9px 12px; border-radius: 10px; border: none; background: #1c2a3a; color: #ffffff; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 4px 12px rgba(28, 42, 58, 0.15);">
-                <i class="fa-solid fa-print"></i> Cetak Struk
-            </button>
+        <div class="mds-modal-foot no-print">
+            <button type="button" class="btn-action btn-struk" onclick="closeOrderReceipt()">Tutup</button>
+            <button type="button" class="mds-btn-primary" style="padding:8px 14px;" onclick="printSummaryReceipt()"><i class="fa-solid fa-print"></i> Cetak Struk</button>
         </div>
     </div>
 </div>
@@ -990,167 +1184,242 @@
 @section('scripts')
 <script>
     const receiptModalEl = document.getElementById('summaryReceiptModal');
-    const summaryOrdersMap = receiptModalEl
-        ? JSON.parse(receiptModalEl.getAttribute('data-orders') || '{}')
-        : {};
+    const summaryOrdersMap = receiptModalEl ? JSON.parse(receiptModalEl.getAttribute('data-orders') || '{}') : {};
+    const modalSourceMap = new Map();
+    const modalAnimMap = new Map();
+    const modalTimerMap = new Map();
 
-    let isMobileKpiOpen = false;
+    const shiftStartIso = @json($shiftStartIso);
+    const isShiftActive = @json($isShiftActiveFlag);
+    const initialShiftSeconds = Number(@json($initialShiftSecs));
 
-    function isMobileKpiViewport() {
-        return window.innerWidth <= 768;
+    function formatDuration(totalSeconds) {
+        const safe = Math.max(0, Math.floor(totalSeconds));
+        const h = Math.floor(safe / 3600);
+        const m = Math.floor((safe % 3600) / 60);
+        const s = safe % 60;
+        return `${h}j ${m}m ${s}d`;
     }
 
+    function renderShiftDuration(seconds, animateTick = false) {
+        const text = formatDuration(seconds);
+        const el = document.getElementById('liveShiftDuration');
+        const elMob = document.getElementById('liveShiftDurationMobile');
+        const wrap = document.getElementById('shiftTimerWrap');
+        if (el) el.innerText = text;
+        if (elMob) elMob.innerText = text;
+        if (animateTick && wrap) {
+            wrap.classList.remove('is-ticking');
+            void wrap.offsetWidth;
+            wrap.classList.add('is-ticking');
+        }
+    }
+
+    renderShiftDuration(initialShiftSeconds, false);
+
+    if (isShiftActive && shiftStartIso) {
+        const startMs = Date.parse(shiftStartIso);
+        if (!Number.isNaN(startMs)) {
+            let lastRenderedSec = Math.floor(initialShiftSeconds);
+            setInterval(() => {
+                const elapsedSec = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
+                if (elapsedSec !== lastRenderedSec) {
+                    lastRenderedSec = elapsedSec;
+                    renderShiftDuration(elapsedSec, true);
+                }
+            }, 250);
+        }
+    }
+
+    let isMobileKpiOpen = false;
+    function isMobileKpiViewport() { return window.innerWidth <= 768; }
     function applyKpiViewportState() {
         const panel = document.getElementById('kpiCollapsiblePanel');
         const btn = document.getElementById('toggleKpiBtn');
         const label = document.getElementById('toggleKpiLabel');
         const icon = document.getElementById('toggleKpiIcon');
         const collapsedBar = document.getElementById('kpiCollapsedBar');
-
         if (!isMobileKpiViewport()) {
             panel?.classList.remove('is-open');
             collapsedBar?.classList.add('is-hidden');
             btn?.classList.remove('is-active');
-            btn?.setAttribute('aria-expanded', 'true');
-            if (label) label.innerText = 'Sembunyikan KPI';
-            if (icon) icon.className = 'fa-solid fa-eye-slash';
             return;
         }
-
         panel?.classList.toggle('is-open', isMobileKpiOpen);
         collapsedBar?.classList.toggle('is-hidden', isMobileKpiOpen);
         btn?.classList.toggle('is-active', isMobileKpiOpen);
-        btn?.setAttribute('aria-expanded', isMobileKpiOpen ? 'true' : 'false');
         if (label) label.innerText = isMobileKpiOpen ? 'Sembunyikan KPI' : 'Tampilkan KPI';
         if (icon) icon.className = isMobileKpiOpen ? 'fa-solid fa-eye-slash' : 'fa-solid fa-chart-pie';
     }
-
-    function toggleKpiPanel() {
-        if (!isMobileKpiViewport()) return;
-        isMobileKpiOpen = !isMobileKpiOpen;
-        applyKpiViewportState();
-    }
-
+    function toggleKpiPanel() { if (isMobileKpiViewport()) { isMobileKpiOpen = !isMobileKpiOpen; applyKpiViewportState(); } }
     window.addEventListener('resize', applyKpiViewportState);
     document.addEventListener('DOMContentLoaded', applyKpiViewportState);
 
-    function formatRp(num) {
-        return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
-    }
+    function formatRp(num) { return 'Rp ' + Number(num || 0).toLocaleString('id-ID'); }
 
     function filterShiftOrders() {
         const keyword = (document.getElementById('shiftSearchInput')?.value || '').toLowerCase().trim();
         const tagFilter = (document.getElementById('shiftMethodFilter')?.value || '').toLowerCase().trim();
-        const cards = document.querySelectorAll('#shiftOrdersList .shift-order-card');
-        cards.forEach(card => {
-            const searchHaystack = card.getAttribute('data-search') || '';
-            const cardTag = card.getAttribute('data-tag') || '';
-            const matchSearch = !keyword || searchHaystack.includes(keyword);
-            const matchTag = !tagFilter || cardTag === tagFilter;
-            card.style.display = (matchSearch && matchTag) ? '' : 'none';
+        document.querySelectorAll('#shiftOrdersList .shift-order-card').forEach(card => {
+            const haystack = card.getAttribute('data-search') || '';
+            const tag = card.getAttribute('data-tag') || '';
+            card.style.display = ((!keyword || haystack.includes(keyword)) && (!tagFilter || tag === tagFilter)) ? '' : 'none';
         });
     }
 
-    function openOrderReceipt(orderId) {
+    function setGenieOrigin(modal, triggerEl) {
+        const card = modal.querySelector('.mds-modal-card');
+        if (!card) return;
+        if (!triggerEl || !triggerEl.getBoundingClientRect) {
+            card.style.setProperty('--genie-origin-x', '50%');
+            card.style.setProperty('--genie-origin-y', '92%');
+            return;
+        }
+        const rect = triggerEl.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        card.style.setProperty('--genie-origin-x', `${cx}px`);
+        card.style.setProperty('--genie-origin-y', `${cy}px`);
+    }
+
+    function openGenieModal(modalId, triggerEl = null) {
+        const modal = document.getElementById(modalId);
+        if (!modal) return;
+        if (modalTimerMap.has(modalId)) {
+            clearTimeout(modalTimerMap.get(modalId));
+            modalTimerMap.delete(modalId);
+        }
+        if (triggerEl) modalSourceMap.set(modalId, triggerEl);
+        const sourceEl = triggerEl || modalSourceMap.get(modalId) || null;
+        setGenieOrigin(modal, sourceEl);
+
+        modal.classList.remove('is-closing');
+        modal.style.display = 'flex';
+        modalAnimMap.set(modalId, true);
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                modal.classList.add('is-open');
+            });
+        });
+    }
+
+    function closeGenieModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (!modal) return;
+        const sourceEl = modalSourceMap.get(modalId) || null;
+        setGenieOrigin(modal, sourceEl);
+
+        modal.classList.remove('is-open');
+        modal.classList.add('is-closing');
+
+        const timer = setTimeout(() => {
+            modal.classList.remove('is-closing');
+            modal.style.display = 'none';
+            modalAnimMap.delete(modalId);
+            modalTimerMap.delete(modalId);
+        }, 280);
+
+        modalTimerMap.set(modalId, timer);
+    }
+
+    function openDutyCashiersModal(triggerEl = null) { openGenieModal('dutyCashiersModal', triggerEl); }
+    function closeDutyCashiersModal() { closeGenieModal('dutyCashiersModal'); }
+
+    function openOrderReceipt(orderId, triggerEl = null) {
         const ord = summaryOrdersMap[orderId];
-        const modal = document.getElementById('summaryReceiptModal');
-        if (!ord || !modal) return;
+        if (!ord) return;
 
         document.getElementById('rcptOrderId').innerText = ord.id;
         document.getElementById('rcptOrderTime').innerText = ord.time;
         document.getElementById('rcptCashierName').innerText = ord.cashier || '-';
         document.getElementById('rcptCustomerName').innerText = ord.customer;
         document.getElementById('rcptPaymentMethod').innerText = ord.payment_method || '-';
-
-        const voidBadge = document.getElementById('rcptVoidBadge');
-        if (voidBadge) {
-            voidBadge.style.display = (ord.status === 'cancelled') ? 'block' : 'none';
-        }
+        document.getElementById('rcptVoidBadge').style.display = (ord.status === 'cancelled') ? 'block' : 'none';
 
         const itemsContainer = document.getElementById('rcptItemsList');
         itemsContainer.innerHTML = '';
         if (ord.items && ord.items.length > 0) {
             ord.items.forEach(item => {
                 const row = document.createElement('div');
-                row.style.cssText = 'display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-size: 11px;';
+                row.style.cssText = 'display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:11px;';
+                const variantCls = item.variant_class || 'is-plain';
                 row.innerHTML = `
-                    <div style="min-width: 0;">
-                        <div style="font-weight: 600; color: #1e293b;">${item.name}</div>
-                        <div style="font-size: 10px; color: #64748b;">${item.quantity} &times; ${formatRp(item.price)}</div>
+                    <div style="min-width:0;">
+                        <div style="font-weight:600;color:var(--mds-navy);">${item.name}</div>
+                        <div style="font-size:10px;color:var(--mds-muted);">${item.quantity} &times; ${formatRp(item.price)}</div>
+                        <div style="margin-top:3px;">
+                            <span class="mds-unit-seg ${variantCls}">
+                                <span class="mds-unit-seg__mode"><i class="fa-solid ${item.mode_icon || 'fa-cube'}"></i> ${item.mode_label || 'Satuan'}</span>
+                                <span class="mds-unit-seg__unit">${item.unit_detail || item.unit_label || 'pcs'}</span>
+                            </span>
+                        </div>
                     </div>
-                    <div style="font-weight: 700; color: #1c2a3a; white-space: nowrap;">${formatRp(item.subtotal)}</div>
+                    <div style="font-weight:700;color:var(--mds-navy);white-space:nowrap;">${formatRp(item.subtotal)}</div>
                 `;
                 itemsContainer.appendChild(row);
             });
         } else {
-            itemsContainer.innerHTML = '<div style="font-size: 11px; color: #94a3b8; font-style: italic;">Rincian item tidak tersedia</div>';
+            itemsContainer.innerHTML = '<div style="font-size:11px;color:var(--mds-muted);font-style:italic;">Rincian item tidak tersedia</div>';
         }
 
         const totalsBox = document.getElementById('rcptTotalsBox');
-        let totalsHtml = `
-            <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; color: #1c2a3a;">
-                <span>Total</span>
-                <span>${formatRp(ord.total_amount)}</span>
-            </div>
-        `;
+        let html = `<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--mds-navy);"><span>Total</span><span>${formatRp(ord.total_amount)}</span></div>`;
         if (ord.payment_method === 'cash') {
-            totalsHtml += `
-                <div style="display: flex; justify-content: space-between; color: #475569;">
-                    <span>Dibayar</span>
-                    <span>${formatRp(ord.paid_amount)}</span>
-                </div>
-                <div style="display: flex; justify-content: space-between; color: #16a34a; font-weight: 700;">
-                    <span>Kembalian</span>
-                    <span>${formatRp(ord.change_amount)}</span>
-                </div>
-            `;
+            html += `<div style="display:flex;justify-content:space-between;color:var(--mds-muted);"><span>Dibayar</span><span>${formatRp(ord.paid_amount)}</span></div>
+                     <div style="display:flex;justify-content:space-between;color:#22c55e;font-weight:700;"><span>Kembalian</span><span>${formatRp(ord.change_amount)}</span></div>`;
         } else if (ord.payment_method === 'debt') {
-            const sisaUtang = Math.max(0, Number(ord.total_amount || 0) - Number(ord.paid_amount || 0));
-            totalsHtml += `
-                <div style="display: flex; justify-content: space-between; color: #475569;">
-                    <span>Bayar Awal</span>
-                    <span>${formatRp(ord.paid_amount)}</span>
-                </div>
-                <div style="display: flex; justify-content: space-between; color: #dc2626; font-weight: 700;">
-                    <span>Tercatat Utang</span>
-                    <span>${formatRp(sisaUtang)}</span>
-                </div>
-            `;
+            const sisa = Math.max(0, Number(ord.total_amount || 0) - Number(ord.paid_amount || 0));
+            html += `<div style="display:flex;justify-content:space-between;color:var(--mds-muted);"><span>Bayar Awal</span><span>${formatRp(ord.paid_amount)}</span></div>
+                     <div style="display:flex;justify-content:space-between;color:#f87171;font-weight:700;"><span>Tercatat Utang</span><span>${formatRp(sisa)}</span></div>`;
         }
-        totalsBox.innerHTML = totalsHtml;
-        modal.style.display = 'flex';
+        totalsBox.innerHTML = html;
+        openGenieModal('summaryReceiptModal', triggerEl);
     }
 
-    function closeOrderReceipt() {
+    function printSummaryReceipt() {
         const modal = document.getElementById('summaryReceiptModal');
-        if (modal) modal.style.display = 'none';
+        const area = document.getElementById('summaryReceiptPrintArea');
+        if (!modal || !area) {
+            window.print();
+            return;
+        }
+        const prevDisplay = modal.style.display;
+        modal.style.display = 'flex';
+        modal.classList.add('is-open');
+
+        requestAnimationFrame(() => {
+            window.print();
+            if (prevDisplay === 'none') {
+                modal.classList.remove('is-open');
+                modal.style.display = 'none';
+            }
+        });
     }
 
-    function openVoidModal(id) {
-        const modal = document.getElementById('voidModal-' + id);
-        if (modal) {
-            modal.style.display = 'flex';
-        }
-    }
+    function closeOrderReceipt() { closeGenieModal('summaryReceiptModal'); }
+    function openVoidModal(id, triggerEl = null) { openGenieModal('voidModal-' + id, triggerEl); }
+    function closeVoidModal(id) { closeGenieModal('voidModal-' + id); }
+    function openRequestVoidModal(id, triggerEl = null) { openGenieModal('requestVoidModal-' + id, triggerEl); }
+    function closeRequestVoidModal(id) { closeGenieModal('requestVoidModal-' + id); }
 
-    function closeVoidModal(id) {
-        const modal = document.getElementById('voidModal-' + id);
-        if (modal) {
-            modal.style.display = 'none';
-        }
-    }
-
-    document.addEventListener('click', function (e) {
-        const receiptModal = document.getElementById('summaryReceiptModal');
-        if (receiptModal && e.target === receiptModal) {
-            closeOrderReceipt();
-        }
+    document.addEventListener('click', e => {
+        if (e.target.classList.contains('mds-modal-backdrop') && e.target.id) closeGenieModal(e.target.id);
     });
-
-    document.addEventListener('keydown', function (e) {
+    document.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
-            closeOrderReceipt();
+            document.querySelectorAll('.mds-modal-backdrop.is-open').forEach(m => { if (m.id) closeGenieModal(m.id); });
         }
     });
+
+    function submitAdminSummaryFilter() {
+        const month = document.getElementById('shiftMonthFilter')?.value || '';
+        const cashierId = document.getElementById('shiftCashierFilter')?.value || '';
+        const params = new URLSearchParams(window.location.search);
+        if (month) params.set('month', month); else params.delete('month');
+        if (cashierId) params.set('cashier_id', cashierId); else params.delete('cashier_id');
+        const qs = params.toString();
+        window.location.href = `${window.location.pathname}${qs ? '?' + qs : ''}`;
+    }
 </script>
 @endsection
