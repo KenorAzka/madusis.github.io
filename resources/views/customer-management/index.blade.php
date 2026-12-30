@@ -365,29 +365,97 @@
     .cust-mobile-actions .btn-edit-cust,
     .cust-mobile-actions .btn-delete-cust { flex: 1; min-width: 0; justify-content: center; padding: 7px 8px; font-size: 11px; }
 
-    .badge-lvl-2 { font-size: 10px; font-weight: 700; background: rgba(16, 185, 129, 0.16); color: #15803d; padding: 3px 9px; border-radius: 999px; display: inline-block; white-space: nowrap; }
-    .badge-lvl-1 { font-size: 10px; font-weight: 700; background: rgba(148, 163, 184, 0.16); color: var(--mds-muted); padding: 3px 9px; border-radius: 999px; display: inline-block; white-space: nowrap; }
-    .badge-debt-active { font-size: 10px; font-weight: 700; background: rgba(239, 68, 68, 0.16); color: #dc2626; padding: 3px 8px; border-radius: 999px; display: inline-block; white-space: nowrap; max-width: fit-content; }
-    .badge-debt-clear { font-size: 10px; font-weight: 700; background: var(--mds-blue-soft); color: var(--mds-blue-dark); padding: 3px 8px; border-radius: 999px; display: inline-block; white-space: nowrap; max-width: fit-content; }
+    /* Badges Solid (tanpa stroke/border, nyaman dilihat) */
+    .badge-lvl-2 {
+        font-size: 10px; font-weight: 700;
+        background: #0d9488; color: #ffffff;
+        padding: 3.5px 10px; border-radius: 999px;
+        display: inline-block; white-space: nowrap;
+        box-shadow: 0 2px 6px rgba(13, 148, 136, 0.22);
+    }
+    .badge-lvl-1 {
+        font-size: 10px; font-weight: 700;
+        background: #475569; color: #ffffff;
+        padding: 3.5px 10px; border-radius: 999px;
+        display: inline-block; white-space: nowrap;
+        box-shadow: 0 2px 6px rgba(71, 85, 105, 0.18);
+    }
+    .badge-debt-active {
+        font-size: 10px; font-weight: 700;
+        background: #e11d48; color: #ffffff;
+        padding: 3.5px 9px; border-radius: 999px;
+        display: inline-block; white-space: nowrap; max-width: fit-content;
+        box-shadow: 0 2px 6px rgba(225, 29, 72, 0.22);
+    }
+    .badge-debt-clear {
+        font-size: 10px; font-weight: 700;
+        background: #0284c7; color: #ffffff;
+        padding: 3.5px 9px; border-radius: 999px;
+        display: inline-block; white-space: nowrap; max-width: fit-content;
+        box-shadow: 0 2px 6px rgba(2, 132, 199, 0.22);
+    }
 
-    html[data-theme="dark"] .badge-lvl-2, html.dark .badge-lvl-2, body.dark .badge-lvl-2, body.dark-mode .badge-lvl-2 { color: #6ee7b7; }
-    html[data-theme="dark"] .badge-debt-active, html.dark .badge-debt-active, body.dark .badge-debt-active, body.dark-mode .badge-debt-active { color: #fca5a5; }
-    html[data-theme="dark"] .badge-debt-clear, html.dark .badge-debt-clear, body.dark .badge-debt-clear, body.dark-mode .badge-debt-clear { color: #7dd3fc; }
+    html[data-theme="dark"] .badge-lvl-2,
+    html.dark .badge-lvl-2,
+    body.dark .badge-lvl-2,
+    body.dark-mode .badge-lvl-2 { background: #14b8a6; color: #06221f; }
 
+    html[data-theme="dark"] .badge-lvl-1,
+    html.dark .badge-lvl-1,
+    body.dark .badge-lvl-1,
+    body.dark-mode .badge-lvl-1 { background: #64748b; color: #ffffff; }
+
+    html[data-theme="dark"] .badge-debt-active,
+    html.dark .badge-debt-active,
+    body.dark .badge-debt-active,
+    body.dark-mode .badge-debt-active { background: #f43f5e; color: #ffffff; }
+
+    html[data-theme="dark"] .badge-debt-clear,
+    html.dark .badge-debt-clear,
+    body.dark .badge-debt-clear,
+    body.dark-mode .badge-debt-clear { background: #0ea5e9; color: #ffffff; }
+
+    /* Tombol Aksi Solid (tanpa stroke/border) */
     .cust-action-group { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: nowrap; }
     .btn-edit-cust {
         height: 32px; padding: 0 11px; border-radius: 9px; font-size: 11px; font-weight: 700; cursor: pointer;
-        background: var(--mds-surface-2); color: var(--mds-navy); border: 1px solid var(--mds-border);
+        background: #1c2a3a; color: #ffffff; border: none;
         display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; transition: all 0.16s ease;
+        box-shadow: 0 4px 10px rgba(28, 42, 58, 0.18);
     }
-    .btn-edit-cust:hover { background: #1c2a3a; color: #ffffff; border-color: #1c2a3a; }
+    .btn-edit-cust:hover { background: #0284c7; color: #ffffff; }
+    html[data-theme="dark"] .btn-edit-cust,
+    html.dark .btn-edit-cust,
+    body.dark .btn-edit-cust,
+    body.dark-mode .btn-edit-cust {
+        background: #0284c7; color: #ffffff;
+    }
+    html[data-theme="dark"] .btn-edit-cust:hover,
+    html.dark .btn-edit-cust:hover,
+    body.dark .btn-edit-cust:hover,
+    body.dark-mode .btn-edit-cust:hover {
+        background: #38bdf8; color: #0f172a;
+    }
+
     .btn-delete-cust {
         height: 32px; padding: 0 10px; border-radius: 9px; font-size: 11px; font-weight: 700; cursor: pointer;
-        background: rgba(239, 68, 68, 0.12); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.28);
+        background: #dc2626; color: #ffffff; border: none;
         display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; transition: all 0.16s ease;
+        box-shadow: 0 4px 10px rgba(220, 38, 38, 0.22);
     }
-    .btn-delete-cust:hover { background: #dc2626; color: #ffffff; border-color: #dc2626; }
-    html[data-theme="dark"] .btn-delete-cust, html.dark .btn-delete-cust, body.dark .btn-delete-cust, body.dark-mode .btn-delete-cust { color: #fecaca; }
+    .btn-delete-cust:hover { background: #b91c1c; color: #ffffff; }
+    html[data-theme="dark"] .btn-delete-cust,
+    html.dark .btn-delete-cust,
+    body.dark .btn-delete-cust,
+    body.dark-mode .btn-delete-cust {
+        background: #ef4444; color: #ffffff;
+    }
+    html[data-theme="dark"] .btn-delete-cust:hover,
+    html.dark .btn-delete-cust:hover,
+    body.dark .btn-delete-cust:hover,
+    body.dark-mode .btn-delete-cust:hover {
+        background: #dc2626; color: #ffffff;
+    }
 
     /* Modal */
     .cust-modal-backdrop {
@@ -661,12 +729,14 @@
                                     onclick="openEditCustomerModal(this)">
                                     <i class="fa-solid fa-pen-to-square"></i> Edit
                                 </button>
-                                <form action="{{ route('customer-management.destroy', $cust->id) }}" method="POST"
-                                    style="display: inline; margin: 0;"
-                                    onsubmit="return confirm('Yakin ingin menghapus customer \'{{ addslashes($cust->name) }}\'?')">
+                                <form id="deleteCustomerForm-{{ $cust->id }}" action="{{ route('customer-management.destroy', $cust->id) }}" method="POST"
+                                    style="display: inline; margin: 0;">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn-delete-cust" title="Hapus Customer">
+                                    <button type="button" class="btn-delete-cust" title="Hapus Customer"
+                                        data-name="{{ $cust->name }}"
+                                        data-form-id="deleteCustomerForm-{{ $cust->id }}"
+                                        onclick="openDeleteCustomerModal(this)">
                                         <i class="fa-solid fa-trash-can"></i> Hapus
                                     </button>
                                 </form>
@@ -735,12 +805,14 @@
                         onclick="openEditCustomerModal(this)">
                         <i class="fa-solid fa-pen-to-square"></i> Edit
                     </button>
-                    <form action="{{ route('customer-management.destroy', $cust->id) }}" method="POST"
-                        style="flex: 1; display: flex; min-width: 0; margin: 0;"
-                        onsubmit="return confirm('Yakin ingin menghapus customer \'{{ addslashes($cust->name) }}\'?')">
+                    <form id="deleteCustomerMobileForm-{{ $cust->id }}" action="{{ route('customer-management.destroy', $cust->id) }}" method="POST"
+                        style="flex: 1; display: flex; min-width: 0; margin: 0;">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn-delete-cust" style="width: 100%;" title="Hapus Customer">
+                        <button type="button" class="btn-delete-cust" style="width: 100%;" title="Hapus Customer"
+                            data-name="{{ $cust->name }}"
+                            data-form-id="deleteCustomerMobileForm-{{ $cust->id }}"
+                            onclick="openDeleteCustomerModal(this)">
                             <i class="fa-solid fa-trash-can"></i> Hapus
                         </button>
                     </form>
@@ -838,15 +910,37 @@
         </form>
     </div>
 </div>
+
+<div id="deleteCustomerModal" class="cust-modal-backdrop" onclick="if (event.target === this) closeDeleteCustomerModal();">
+    <div class="cust-modal-card" style="max-width: 390px;">
+        <div style="padding: 22px 22px 16px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px;">
+            <div style="width: 52px; height: 52px; border-radius: 16px; background: rgba(239, 68, 68, 0.14); color: #ef4444; display: inline-flex; align-items: center; justify-content: center; font-size: 21px;">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <div style="font-size: 16px; font-weight: 800; color: var(--mds-navy);">Hapus Customer?</div>
+            <p style="font-size: 12px; line-height: 1.55; color: var(--mds-muted); margin: 0;">
+                Yakin ingin menghapus customer <strong id="deleteCustomerName" style="color: var(--mds-text);"></strong>? Tindakan ini tidak dapat dibatalkan.
+            </p>
+        </div>
+        <div class="cust-modal-footer" style="gap: 10px;">
+            <button type="button" onclick="closeDeleteCustomerModal()" class="cust-modal-cancel" style="flex: 1;">Batal</button>
+            <button type="button" onclick="submitDeleteCustomerForm()" class="btn-delete-cust" style="flex: 1; height: 38px; justify-content: center;">
+                <i class="fa-solid fa-trash-can"></i> Ya, Hapus
+            </button>
+        </div>
+    </div>
+</div>
 @endsection
 
 @section('scripts')
 <script>
     const addCustModal = document.getElementById('addCustomerModal');
     const editCustModal = document.getElementById('editCustomerModal');
+    const deleteCustModal = document.getElementById('deleteCustomerModal');
     const editCustForm = document.getElementById('editCustomerForm');
     const updateUrlTemplate = "{{ route('customer-management.update', ['id' => '__ID__']) }}";
     const modalTimers = new Map();
+    let pendingDeleteFormId = null;
 
     let isMobileCustKpiOpen = false;
 
@@ -953,6 +1047,25 @@
     }
     function closeEditCustomerModal() { closeCustModal(editCustModal); }
 
+    function openDeleteCustomerModal(btn) {
+        if (!btn || !deleteCustModal) return;
+        pendingDeleteFormId = btn.getAttribute('data-form-id');
+        const nameEl = document.getElementById('deleteCustomerName');
+        if (nameEl) nameEl.textContent = btn.getAttribute('data-name') || '';
+        openCustModal(deleteCustModal, btn);
+    }
+
+    function closeDeleteCustomerModal() {
+        pendingDeleteFormId = null;
+        closeCustModal(deleteCustModal);
+    }
+
+    function submitDeleteCustomerForm() {
+        if (!pendingDeleteFormId) return;
+        const form = document.getElementById(pendingDeleteFormId);
+        if (form) form.submit();
+    }
+
     document.addEventListener('click', function (e) {
         if (e.target === addCustModal) closeAddCustomerModal();
         if (e.target === editCustModal) closeEditCustomerModal();
@@ -961,6 +1074,7 @@
         if (e.key === 'Escape') {
             closeAddCustomerModal();
             closeEditCustomerModal();
+            closeDeleteCustomerModal();
         }
     });
 </script>

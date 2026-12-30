@@ -126,6 +126,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/employees', [EmployeeController::class, 'store'])->name('employees.store');
         Route::delete('/employees/{id}', [EmployeeController::class, 'destroy'])->name('employees.destroy');
         Route::resource('employees', EmployeeController::class)->except(['show', 'edit']);
+        Route::get('/reports/export-excel', [OwnerController::class, 'exportReportsExcel'])->name('reports.export-excel');
     });
 
     Route::prefix('database')->group(function () {

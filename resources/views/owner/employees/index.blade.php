@@ -187,18 +187,38 @@
     .emp-desktop-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
     .emp-mobile-dropdown-wrap { display: none; }
 
+    .emp-email-text {
+        color: #0f172a;
+        font-weight: 600;
+        font-size: 12px;
+        letter-spacing: 0.005em;
+    }
+    html[data-theme="dark"] .emp-email-text,
+    html.dark .emp-email-text,
+    body.dark .emp-email-text,
+    body.dark-mode .emp-email-text,
+    [data-bs-theme="dark"] .emp-email-text {
+        color: #f1f5f9;
+    }
+
     .badge-admin {
-        font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-        background: var(--mds-blue-soft); color: var(--mds-blue-dark); display: inline-block; white-space: nowrap;
+        font-size: 10px; font-weight: 800; padding: 4px 11px; border-radius: 999px;
+        background: #0284c7; color: #ffffff; border: none; letter-spacing: 0.04em;
+        display: inline-block; white-space: nowrap;
     }
     .badge-cashier {
-        font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-        background: rgba(16, 185, 129, 0.16); color: #15803d; display: inline-block; white-space: nowrap;
+        font-size: 10px; font-weight: 800; padding: 4px 11px; border-radius: 999px;
+        background: #059669; color: #ffffff; border: none; letter-spacing: 0.04em;
+        display: inline-block; white-space: nowrap;
     }
+    html[data-theme="dark"] .badge-admin,
+    html.dark .badge-admin,
+    body.dark .badge-admin,
+    body.dark-mode .badge-admin { background: #38bdf8; color: #0f172a; }
     html[data-theme="dark"] .badge-cashier,
     html.dark .badge-cashier,
     body.dark .badge-cashier,
-    body.dark-mode .badge-cashier { color: #6ee7b7; }
+    body.dark-mode .badge-cashier { background: #10b981; color: #062e22; }
 
     .emp-control {
         padding: 8px 12px; border-radius: 10px; border: 1px solid var(--mds-border);
@@ -229,15 +249,19 @@
     .emp-btn-edit:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(2, 132, 199, 0.24); }
 
     .emp-btn-delete {
-        background: rgba(239, 68, 68, 0.12); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.28);
-        padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 11px; font-weight: 600;
-        display: inline-flex; align-items: center; gap: 5px; font-family: inherit; transition: all 0.16s ease;
+        background: #dc2626; color: #ffffff; border: none; outline: none; box-shadow: none;
+        padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 11px; font-weight: 700;
+        display: inline-flex; align-items: center; gap: 5px; font-family: inherit; transition: background 0.16s ease, transform 0.16s ease;
     }
-    .emp-btn-delete:hover { background: rgba(239, 68, 68, 0.2); transform: translateY(-1px); }
+    .emp-btn-delete:hover { background: #b91c1c; transform: translateY(-1px); }
     html[data-theme="dark"] .emp-btn-delete,
     html.dark .emp-btn-delete,
     body.dark .emp-btn-delete,
-    body.dark-mode .emp-btn-delete { color: #fca5a5; }
+    body.dark-mode .emp-btn-delete { background: #ef4444; color: #ffffff; border: none; }
+    html[data-theme="dark"] .emp-btn-delete:hover,
+    html.dark .emp-btn-delete:hover,
+    body.dark .emp-btn-delete:hover,
+    body.dark-mode .emp-btn-delete:hover { background: #dc2626; }
 
     /* Mobile Cards */
     .emp-mobile-list { display: none; }
@@ -265,6 +289,25 @@
         animation: mdsGenieIn 0.36s cubic-bezier(0.2, 0.95, 0.25, 1) both, mdsPulseRing 1.3s ease-out 0.14s 1;
     }
     .emp-modal-label { display: block; font-size: 11px; font-weight: 700; color: var(--mds-muted); margin-bottom: 5px; }
+
+    /* Konfirmasi Hapus selaras .mds-logout-backdrop / .mds-logout-dialog di layout */
+    .mds-delete-dialog {
+        width: 100%;
+        max-width: 390px;
+        background: var(--mds-surface);
+        color: var(--mds-text);
+        border: 1px solid var(--mds-border);
+        border-radius: 18px;
+        box-shadow: 0 24px 54px rgba(2, 6, 23, 0.42);
+        overflow: hidden;
+        transform: translateY(14px) scale(0.96);
+        opacity: 0;
+        transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+    .mds-logout-backdrop.is-open .mds-delete-dialog {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
 
     @media (max-width: 768px) {
         .emp-index-wrap { padding: 10px 10px 16px; gap: 8px; }
@@ -465,10 +508,11 @@
                         $empName = (string) data_get($emp, 'name', '');
                         $empEmail = (string) data_get($emp, 'email', '');
                         $empRole = strtolower((string) data_get($emp, 'role', 'cashier'));
+                        $deleteUrl = route('owner.employees.destroy', $empId);
                     @endphp
                     <tr class="emp-index-row" data-name="{{ strtolower($empName) }}" data-email="{{ strtolower($empEmail) }}" data-role="{{ $empRole }}">
                         <td style="font-weight: 700; color: var(--mds-navy);">{{ $empName }}</td>
-                        <td style="color: var(--mds-muted);">{{ $empEmail }}</td>
+                        <td><span class="emp-email-text">{{ $empEmail }}</span></td>
                         <td style="white-space: nowrap;">
                             @if($empRole === 'admin') <span class="badge-admin">ADMIN</span>
                             @else <span class="badge-cashier">CASHIER</span>
@@ -479,11 +523,9 @@
                                 <button type="button" onclick="openEmpEditModal('{{ $empId }}')" class="emp-btn-edit">
                                     <i class="fa-solid fa-pen-to-square"></i> Edit / Password
                                 </button>
-                                <form action="{{ route('owner.employees.destroy', $empId) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus karyawan {{ $empName }}?');" style="display: inline;">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="emp-btn-delete"><i class="fa-solid fa-trash-can"></i> Hapus</button>
-                                </form>
+                                <button type="button" onclick="openEmpDeleteModal('{{ $deleteUrl }}', @js($empName))" class="emp-btn-delete">
+                                    <i class="fa-solid fa-trash-can"></i> Hapus
+                                </button>
                             </div>
                         </td>
                     </tr>
@@ -506,12 +548,13 @@
                 $empName = (string) data_get($emp, 'name', '');
                 $empEmail = (string) data_get($emp, 'email', '');
                 $empRole = strtolower((string) data_get($emp, 'role', 'cashier'));
+                $deleteUrl = route('owner.employees.destroy', $empId);
             @endphp
             <div class="emp-mobile-card emp-index-mobile-row" data-name="{{ strtolower($empName) }}" data-email="{{ strtolower($empEmail) }}" data-role="{{ $empRole }}">
                 <div class="emp-mobile-top">
                     <div style="min-width: 0;">
                         <div style="font-size: 12.5px; font-weight: 800; color: var(--mds-navy); overflow-wrap: anywhere;">{{ $empName }}</div>
-                        <div style="font-size: 11px; color: var(--mds-muted); overflow-wrap: anywhere;">{{ $empEmail }}</div>
+                        <div class="emp-email-text" style="font-size: 11px; overflow-wrap: anywhere;">{{ $empEmail }}</div>
                     </div>
                     @if($empRole === 'admin') <span class="badge-admin">ADMIN</span>
                     @else <span class="badge-cashier">CASHIER</span>
@@ -521,11 +564,9 @@
                     <button type="button" onclick="openEmpEditModal('{{ $empId }}')" class="emp-btn-edit" style="flex: 1; justify-content: center;">
                         <i class="fa-solid fa-pen-to-square"></i> Edit / Password
                     </button>
-                    <form action="{{ route('owner.employees.destroy', $empId) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus karyawan {{ $empName }}?');" style="display: inline-flex;">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="emp-btn-delete"><i class="fa-solid fa-trash-can"></i> Hapus</button>
-                    </form>
+                    <button type="button" onclick="openEmpDeleteModal('{{ $deleteUrl }}', @js($empName))" class="emp-btn-delete">
+                        <i class="fa-solid fa-trash-can"></i> Hapus
+                    </button>
                 </div>
             </div>
             @empty
@@ -584,6 +625,32 @@
             <div style="padding: 12px 20px; background: var(--mds-surface-2); border-top: 1px solid var(--mds-border); display: flex; justify-content: flex-end; gap: 10px;">
                 <button type="button" onclick="closeEmpEditModal()" style="padding: 8px 14px; background: var(--mds-surface); color: var(--mds-navy); border: 1px solid var(--mds-border); border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer;">Batal</button>
                 <button type="submit" style="padding: 8px 16px; background: linear-gradient(135deg, #1c2a3a 0%, #0284c7 100%); color: #ffffff; border: none; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="empDeleteModal" class="mds-logout-backdrop" role="dialog" aria-modal="true" aria-labelledby="empDeleteTitle">
+    <div class="mds-delete-dialog">
+        <div class="mds-logout-body">
+            <div class="mds-logout-icon">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <div id="empDeleteTitle" class="mds-logout-title">Hapus Karyawan?</div>
+            <p class="mds-logout-desc">
+                Akun karyawan <strong id="empDeleteName" style="color: var(--mds-navy);"></strong> akan dihapus secara permanen dan tidak dapat dikembalikan.
+            </p>
+        </div>
+        <form id="empDeleteForm" method="POST" action="">
+            @csrf
+            @method('DELETE')
+            <div class="mds-logout-foot">
+                <button type="button" class="mds-logout-btn mds-logout-cancel" onclick="closeEmpDeleteModal()">
+                    Batal
+                </button>
+                <button type="submit" class="mds-logout-btn mds-logout-confirm">
+                    <i class="fa-solid fa-trash-can"></i> Ya, Hapus
+                </button>
             </div>
         </form>
     </div>
@@ -667,6 +734,25 @@
     }
     function closeEmpEditModal() { document.getElementById('empEditModal')?.classList.remove('is-open'); }
 
+    function openEmpDeleteModal(actionUrl, name) {
+        const modal = document.getElementById('empDeleteModal');
+        const form = document.getElementById('empDeleteForm');
+        const nameEl = document.getElementById('empDeleteName');
+        if (!modal || !form) return;
+        form.action = actionUrl;
+        if (nameEl) nameEl.textContent = name || 'ini';
+        modal.style.display = 'flex';
+        requestAnimationFrame(() => modal.classList.add('is-open'));
+    }
+    function closeEmpDeleteModal() {
+        const modal = document.getElementById('empDeleteModal');
+        if (!modal) return;
+        modal.classList.remove('is-open');
+        setTimeout(() => {
+            if (!modal.classList.contains('is-open')) modal.style.display = 'none';
+        }, 220);
+    }
+
     function filterEmpTable() {
         const keyword = (document.getElementById('empSearchInput')?.value || '').toLowerCase().trim();
         const roleVal = (document.getElementById('empRoleFilter')?.value || '').toLowerCase().trim();
@@ -678,8 +764,16 @@
         });
     }
 
-    document.addEventListener('click', e => { if (e.target === document.getElementById('empEditModal')) closeEmpEditModal(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEmpEditModal(); });
+    document.addEventListener('click', e => {
+        if (e.target === document.getElementById('empEditModal')) closeEmpEditModal();
+        if (e.target === document.getElementById('empDeleteModal')) closeEmpDeleteModal();
+    });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+            closeEmpEditModal();
+            closeEmpDeleteModal();
+        }
+    });
     document.addEventListener('DOMContentLoaded', applyEmpKpiViewportState);
 </script>
 @endsection

@@ -162,6 +162,13 @@
     }
     .mds-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 26px rgba(2, 132, 199, 0.38); }
     .mds-btn-primary:active { transform: scale(0.97); }
+    .mds-btn-excel {
+        background: linear-gradient(135deg, #065f46 0%, #059669 100%);
+        color: #ffffff;
+        border: none;
+        box-shadow: 0 8px 18px rgba(5, 150, 105, 0.22);
+    }
+    .mds-btn-excel:hover { box-shadow: 0 14px 24px rgba(5, 150, 105, 0.34); }
     .mds-btn-toggle-kpi {
         display: none;
         background: var(--mds-surface);
@@ -557,23 +564,58 @@
     .mds-modal-backdrop.is-open .mds-modal-card { transform: translateY(0) scale(1); opacity: 1; }
     .mds-modal-backdrop.is-closing .mds-modal-card { transform: translateY(24px) scale(0.75); opacity: 0; }
 
-    /* Struk digital: tanpa scrollbar */
-    .mds-modal-card.is-receipt-lock {
-        max-height: none;
-        overflow: visible;
+    /* Struk digital adaptif untuk item banyak: header & footer tetap, daftar item scroll rapi */
+    .mds-modal-card.is-receipt-adaptive {
+        max-height: 92dvh;
+        overflow: hidden;
     }
-    .mds-modal-card.is-receipt-lock .mds-modal-body {
-        overflow: visible;
-        max-height: none;
+    .mds-modal-card.is-receipt-adaptive .mds-modal-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
         padding: 14px 18px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+    }
+    .mds-modal-card.is-receipt-adaptive .mds-modal-body::-webkit-scrollbar { width: 6px; }
+    .mds-modal-card.is-receipt-adaptive .mds-modal-body::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.45);
+        border-radius: 999px;
+    }
+    .mds-rcpt-items-scroll {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        max-height: min(36dvh, 270px);
+        overflow-y: auto;
+        padding-right: 4px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(2, 132, 199, 0.38) transparent;
+    }
+    .mds-rcpt-items-scroll::-webkit-scrollbar { width: 6px; }
+    .mds-rcpt-items-scroll::-webkit-scrollbar-thumb {
+        background: rgba(2, 132, 199, 0.42);
+        border-radius: 999px;
+    }
+    .mds-rcpt-item-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 11px;
+        padding: 4px 0;
+    }
+    .mds-rcpt-item-row + .mds-rcpt-item-row {
+        border-top: 1px dashed rgba(148, 163, 184, 0.25);
+        padding-top: 7px;
     }
 
-    .mds-modal-head { padding: 14px 18px; background: linear-gradient(135deg, #1c2a3a 0%, #0284c7 100%); color: #ffffff; display: flex; justify-content: space-between; align-items: center; }
+    .mds-modal-head { padding: 14px 18px; background: linear-gradient(135deg, #1c2a3a 0%, #0284c7 100%); color: #ffffff; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
     .mds-modal-head.is-danger { background: linear-gradient(135deg, #991b1b 0%, #dc2626 100%); }
     .mds-modal-head h5 { font-size: 14px; font-weight: 700; margin: 0; display: inline-flex; align-items: center; gap: 7px; }
     .mds-modal-close { background: none; border: none; color: rgba(255, 255, 255, 0.85); font-size: 16px; cursor: pointer; }
     .mds-modal-body { padding: 18px 20px; overflow-y: auto; font-size: 12.5px; color: var(--mds-text); }
-    .mds-modal-foot { padding: 12px 20px; background: var(--mds-surface-2); border-top: 1px solid var(--mds-border); display: flex; justify-content: flex-end; gap: 8px; }
+    .mds-modal-foot { padding: 12px 20px; background: var(--mds-surface-2); border-top: 1px solid var(--mds-border); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
     .summary-receipt-divider { border-top: 1px dashed var(--mds-border); margin: 10px 0; }
     .mds-modal-label { font-size: 11.5px; font-weight: 700; color: var(--mds-navy); display: block; margin-bottom: 6px; }
     .mds-modal-input {
@@ -637,6 +679,7 @@
             border: none !important;
             border-radius: 0 !important;
             background: #ffffff !important;
+            overflow: visible !important;
             visibility: visible !important;
         }
         #summaryReceiptPrintArea, #summaryReceiptPrintArea * {
@@ -651,6 +694,12 @@
             padding: 8px 12px !important;
             background: #ffffff !important;
             overflow: visible !important;
+            max-height: none !important;
+        }
+        .mds-rcpt-items-scroll {
+            max-height: none !important;
+            overflow: visible !important;
+            padding-right: 0 !important;
         }
         .no-print { display: none !important; }
     }
@@ -736,6 +785,10 @@
             <button type="button" class="mds-btn-toggle-kpi" id="toggleKpiBtn" onclick="toggleKpiPanel()" aria-expanded="false">
                 <i class="fa-solid fa-chart-pie" id="toggleKpiIcon"></i>
                 <span id="toggleKpiLabel">Tampilkan KPI</span>
+            </button>
+
+            <button type="button" onclick="exportSummaryToExcel()" class="mds-btn-primary mds-btn-excel">
+                <i class="fa-solid fa-file-excel"></i> Cetak Excel
             </button>
 
             @if($currentRole === 'cashier' && \Illuminate\Support\Facades\Route::has('cashier.index'))
@@ -1145,7 +1198,7 @@
 @endphp
 
 <div id="summaryReceiptModal" class="mds-modal-backdrop" data-orders="{{ json_encode($receiptPayload) }}">
-    <div class="mds-modal-card is-receipt-lock" style="max-width: 390px;">
+    <div class="mds-modal-card is-receipt-adaptive" style="max-width: 410px;">
         <div class="mds-modal-head no-print">
             <h5><i class="fa-solid fa-file-invoice"></i> Invoice &amp; Struk Digital</h5>
             <button type="button" class="mds-modal-close" onclick="closeOrderReceipt()"><i class="fa-solid fa-xmark"></i></button>
@@ -1166,7 +1219,11 @@
                 <div style="display:flex;justify-content:space-between;"><span style="color:var(--mds-muted);">Metode</span><strong id="rcptPaymentMethod" style="color:var(--mds-blue);text-transform:uppercase;">-</strong></div>
             </div>
             <div class="summary-receipt-divider"></div>
-            <div id="rcptItemsList" style="display:flex;flex-direction:column;gap:6px;"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--mds-muted);margin-bottom:6px;">
+                <span>Rincian Item</span>
+                <span id="rcptItemSummaryCount" class="num" style="font-weight:700;color:var(--mds-navy);">0 item</span>
+            </div>
+            <div id="rcptItemsList" class="mds-rcpt-items-scroll"></div>
             <div class="summary-receipt-divider"></div>
             <div id="rcptTotalsBox" class="num" style="font-size:11px;display:flex;flex-direction:column;gap:4px;"></div>
             <div class="summary-receipt-divider"></div>
@@ -1188,6 +1245,7 @@
     const modalSourceMap = new Map();
     const modalAnimMap = new Map();
     const modalTimerMap = new Map();
+    let activeReceiptOrderId = null;
 
     const shiftStartIso = @json($shiftStartIso);
     const isShiftActive = @json($isShiftActiveFlag);
@@ -1256,6 +1314,147 @@
     document.addEventListener('DOMContentLoaded', applyKpiViewportState);
 
     function formatRp(num) { return 'Rp ' + Number(num || 0).toLocaleString('id-ID'); }
+
+    function escapeXml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&apos;');
+    }
+
+    function downloadExcelWorkbook(sheets, filename) {
+        const xmlSheets = sheets.map((sheet) => {
+            const rowsXml = sheet.rows.map((row) => {
+                const cellsXml = row.map((val) => {
+                    const isNum = typeof val === 'number' && Number.isFinite(val);
+                    const typeAttr = isNum ? 'Number' : 'String';
+                    return `<Cell><Data ss:Type="${typeAttr}">${escapeXml(val)}</Data></Cell>`;
+                }).join('');
+                return `<Row>${cellsXml}</Row>`;
+            }).join('');
+            return `<Worksheet ss:Name="${escapeXml(sheet.name.slice(0, 31))}"><Table>${rowsXml}</Table></Worksheet>`;
+        }).join('');
+
+        const workbookXml =
+            `<?xml version="1.0" encoding="UTF-8"?>` +
+            `<?mso-application progid="Excel.Sheet"?>` +
+            `<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"` +
+            ` xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">` +
+            `${xmlSheets}</Workbook>`;
+
+        const blob = new Blob(['\ufeff' + workbookXml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function getVisibleOrders() {
+        const cards = Array.from(document.querySelectorAll('#shiftOrdersList .shift-order-card'));
+        return cards
+            .filter(card => card.style.display !== 'none')
+            .map(card => summaryOrdersMap[card.getAttribute('data-order-id')])
+            .filter(Boolean);
+    }
+
+    function exportSummaryToExcel() {
+        const orders = getVisibleOrders();
+        const summaryRows = [
+            ['Order ID', 'Waktu', 'Kasir', 'Pelanggan', 'Metode', 'Status', 'Jumlah Item', 'Total Belanja', 'Bayar', 'Kembalian'],
+        ];
+        const detailRows = [
+            ['Order ID', 'Waktu', 'Kasir', 'Pelanggan', 'Produk', 'Mode', 'Satuan', 'Qty', 'Harga Satuan', 'Subtotal'],
+        ];
+
+        orders.forEach((ord) => {
+            const items = Array.isArray(ord.items) ? ord.items : [];
+            const totalQty = items.reduce((acc, it) => acc + Number(it.quantity || 0), 0);
+            summaryRows.push([
+                String(ord.id),
+                ord.time || '-',
+                ord.cashier || '-',
+                ord.customer || '-',
+                String(ord.payment_method || '-').toUpperCase(),
+                String(ord.status || '-').toUpperCase(),
+                totalQty,
+                Number(ord.total_amount || 0),
+                Number(ord.paid_amount || 0),
+                Number(ord.change_amount || 0),
+            ]);
+
+            items.forEach((it) => {
+                detailRows.push([
+                    String(ord.id),
+                    ord.time || '-',
+                    ord.cashier || '-',
+                    ord.customer || '-',
+                    it.name || '-',
+                    it.mode_label || 'Satuan',
+                    it.unit_label || 'pcs',
+                    Number(it.quantity || 0),
+                    Number(it.price || 0),
+                    Number(it.subtotal || 0),
+                ]);
+            });
+        });
+
+        const stamp = new Date().toISOString().slice(0, 10);
+        downloadExcelWorkbook(
+            [
+                { name: 'Ringkasan Shift', rows: summaryRows },
+                { name: 'Detail Item', rows: detailRows },
+            ],
+            `ringkasan-shift-madusis-${stamp}.xls`
+        );
+    }
+
+    function exportReceiptToExcel() {
+        if (!activeReceiptOrderId || !summaryOrdersMap[activeReceiptOrderId]) return;
+        const ord = summaryOrdersMap[activeReceiptOrderId];
+        const rows = [
+            ['No. Order', String(ord.id)],
+            ['Waktu', ord.time || '-'],
+            ['Kasir', ord.cashier || '-'],
+            ['Pelanggan', ord.customer || '-'],
+            ['Metode', String(ord.payment_method || '-').toUpperCase()],
+            ['Status', String(ord.status || '-').toUpperCase()],
+            [],
+            ['Produk', 'Mode', 'Satuan', 'Qty', 'Harga', 'Subtotal'],
+        ];
+
+        (ord.items || []).forEach((it) => {
+            rows.push([
+                it.name || '-',
+                it.mode_label || 'Satuan',
+                it.unit_label || 'pcs',
+                Number(it.quantity || 0),
+                Number(it.price || 0),
+                Number(it.subtotal || 0),
+            ]);
+        });
+
+        rows.push([]);
+        rows.push(['Total Belanja', Number(ord.total_amount || 0)]);
+        if (ord.payment_method === 'cash') {
+            rows.push(['Dibayar', Number(ord.paid_amount || 0)]);
+            rows.push(['Kembalian', Number(ord.change_amount || 0)]);
+        } else if (ord.payment_method === 'debt') {
+            const sisa = Math.max(0, Number(ord.total_amount || 0) - Number(ord.paid_amount || 0));
+            rows.push(['Bayar Awal', Number(ord.paid_amount || 0)]);
+            rows.push(['Tercatat Utang', sisa]);
+        }
+
+        downloadExcelWorkbook(
+            [{ name: `Struk #${String(ord.id)}`, rows }],
+            `struk-order-${ord.id}.xls`
+        );
+    }
 
     function filterShiftOrders() {
         const keyword = (document.getElementById('shiftSearchInput')?.value || '').toLowerCase().trim();
@@ -1329,6 +1528,7 @@
     function openOrderReceipt(orderId, triggerEl = null) {
         const ord = summaryOrdersMap[orderId];
         if (!ord) return;
+        activeReceiptOrderId = orderId;
 
         document.getElementById('rcptOrderId').innerText = ord.id;
         document.getElementById('rcptOrderTime').innerText = ord.time;
@@ -1338,15 +1538,22 @@
         document.getElementById('rcptVoidBadge').style.display = (ord.status === 'cancelled') ? 'block' : 'none';
 
         const itemsContainer = document.getElementById('rcptItemsList');
+        const itemSummaryEl = document.getElementById('rcptItemSummaryCount');
         itemsContainer.innerHTML = '';
-        if (ord.items && ord.items.length > 0) {
-            ord.items.forEach(item => {
+        const items = Array.isArray(ord.items) ? ord.items : [];
+        const totalQty = items.reduce((acc, it) => acc + Number(it.quantity || 0), 0);
+        if (itemSummaryEl) {
+            itemSummaryEl.innerText = `${items.length} jenis · ${totalQty} pcs`;
+        }
+
+        if (items.length > 0) {
+            items.forEach(item => {
                 const row = document.createElement('div');
-                row.style.cssText = 'display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:11px;';
+                row.className = 'mds-rcpt-item-row';
                 const variantCls = item.variant_class || 'is-plain';
                 row.innerHTML = `
-                    <div style="min-width:0;">
-                        <div style="font-weight:600;color:var(--mds-navy);">${item.name}</div>
+                    <div style="min-width:0;flex:1;">
+                        <div style="font-weight:600;color:var(--mds-navy);line-height:1.3;">${item.name}</div>
                         <div style="font-size:10px;color:var(--mds-muted);">${item.quantity} &times; ${formatRp(item.price)}</div>
                         <div style="margin-top:3px;">
                             <span class="mds-unit-seg ${variantCls}">

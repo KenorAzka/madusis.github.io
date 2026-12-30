@@ -135,6 +135,17 @@
     }
     .reports-btn-primary:hover { transform: translateY(-1.5px); box-shadow: 0 12px 24px rgba(2, 132, 199, 0.32); }
 
+    .reports-btn-excel {
+        background: linear-gradient(135deg, #065f46 0%, #10b981 100%);
+        color: #ffffff; border: none; padding: 10px 16px; border-radius: 11px;
+        font-size: 11.5px; font-weight: 700; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+        white-space: nowrap; font-family: inherit;
+        box-shadow: 0 8px 18px rgba(16, 185, 129, 0.24);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .reports-btn-excel:hover { transform: translateY(-1.5px); box-shadow: 0 12px 24px rgba(16, 185, 129, 0.32); }
+
     .reports-card {
         background: var(--mds-surface);
         border-radius: 16px;
@@ -481,6 +492,71 @@
             ],
         ];
     })->all();
+
+    $excelPayload = [
+        'meta' => [
+            'period_start' => ($startDate ?? '') ?: 'Semua Tanggal Awal',
+            'period_end' => ($endDate ?? '') ?: 'Tanggal Terkini',
+            'method' => $selectedMethod !== '' ? strtoupper($selectedMethod) : 'SEMUA',
+            'status' => $selectedStatus !== '' ? strtoupper($selectedStatus) : 'SEMUA',
+            'printed_at' => now()->format('d/m/Y H:i') . ' WIB',
+            'printed_by' => auth()->user()->name ?? 'Owner',
+        ],
+        'kpi' => [
+            'total_transactions' => (int) ($totalReportTransactions ?? 0),
+            'total_omzet' => (float) ($totalReportOmzet ?? 0),
+            'total_debt' => (float) ($totalReportDebt ?? 0),
+            'sum_cash' => (float) $sumCash,
+            'sum_qris' => (float) $sumQris,
+            'sum_debt' => (float) $sumDebt,
+            'sum_cicilan' => (float) $sumCicilan,
+        ],
+        'orders' => $filteredOrders->map(function ($ord) {
+            $ordCreatedAt = data_get($ord, 'created_at');
+            $ordTimeShort = '-';
+            if ($ordCreatedAt instanceof \DateTimeInterface) $ordTimeShort = $ordCreatedAt->format('d/m/Y H:i');
+            elseif (!empty($ordCreatedAt)) {
+                try { $ordTimeShort = \Illuminate\Support\Carbon::parse($ordCreatedAt)->format('d/m/Y H:i'); }
+                catch (\Throwable $e) { $ordTimeShort = (string) $ordCreatedAt; }
+            }
+            $itemsText = collect(data_get($ord, 'orderItems', []))->map(function ($it) {
+                $name = data_get($it, 'product.name') ?? 'Produk';
+                $qty = data_get($it, 'quantity', 0);
+                $sub = data_get($it, 'subtotal');
+                return $name . ' (x' . $qty . ')' . (!is_null($sub) ? ' - Rp ' . number_format((float) $sub, 0, ',', '.') : '');
+            })->implode('; ');
+
+            return [
+                'id' => data_get($ord, 'id'),
+                'time' => $ordTimeShort,
+                'customer' => data_get($ord, 'user.name') ?? 'Umum',
+                'cashier' => data_get($ord, 'cashier.name') ?? 'Kasir',
+                'items' => $itemsText,
+                'method' => strtoupper((string) (data_get($ord, 'payment_method') ?? 'cash')),
+                'paid_amount' => (float) data_get($ord, 'paid_amount', 0),
+                'change_amount' => (float) data_get($ord, 'change_amount', 0),
+                'status' => strtoupper((string) (data_get($ord, 'status') ?? 'unpaid')),
+                'total_amount' => (float) data_get($ord, 'total_amount', 0),
+            ];
+        })->values()->all(),
+        'payments' => $paymentsCollection->map(function ($payment) {
+            $pDate = data_get($payment, 'created_at');
+            $pDateStr = '-';
+            if ($pDate instanceof \DateTimeInterface) $pDateStr = $pDate->format('d/m/Y H:i');
+            elseif (!empty($pDate)) {
+                try { $pDateStr = \Illuminate\Support\Carbon::parse($pDate)->format('d/m/Y H:i'); }
+                catch (\Throwable $e) { $pDateStr = (string) $pDate; }
+            }
+            $remDebt = (float) data_get($payment, 'debt.remaining_debt', 0);
+            return [
+                'time' => $pDateStr,
+                'customer' => data_get($payment, 'debt.customer.name') ?? 'Pelanggan',
+                'amount_paid' => (float) data_get($payment, 'amount_paid', 0),
+                'remaining_debt' => $remDebt,
+                'status' => $remDebt <= 0 ? 'LUNAS' : 'DICICIL',
+            ];
+        })->values()->all(),
+    ];
 @endphp
 
 <div class="owner-reports-wrap">
@@ -518,6 +594,9 @@
             <button type="button" class="rep-kpi-toggle-btn" id="toggleRepKpiBtn" onclick="toggleRepKpiPanel()" aria-expanded="false" aria-controls="repKpiWrapper">
                 <i class="fa-solid fa-chart-pie" id="toggleRepKpiIcon"></i>
                 <span id="toggleRepKpiLabel">Tampilkan KPI</span>
+            </button>
+            <button type="button" onclick="exportReportExcel()" class="reports-btn-excel">
+                <i class="fa-solid fa-file-excel"></i> Cetak Excel
             </button>
             <button type="button" onclick="printFullReport()" class="reports-btn-primary">
                 <i class="fa-solid fa-print"></i> Cetak Laporan
@@ -900,7 +979,7 @@
 @endsection
 
 @section('modals')
-<div id="reportReceiptModal" class="report-receipt-backdrop" data-orders="{{ json_encode($receiptPayload) }}">
+<div id="reportReceiptModal" class="report-receipt-backdrop" data-orders="{{ json_encode($receiptPayload) }}" data-excel="{{ json_encode($excelPayload) }}">
     <div class="report-receipt-card">
         <div class="no-print" style="background: linear-gradient(135deg, #1c2a3a 0%, #0284c7 100%); color: #ffffff; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between;">
             <div style="display: flex; align-items: center; gap: 8px;"><i class="fa-solid fa-file-invoice"></i><span style="font-size: 13px; font-weight: 700;">Invoice &amp; Struk Digital</span></div>
@@ -1010,7 +1089,28 @@
 
     const repReceiptModalEl = document.getElementById('reportReceiptModal');
     const reportOrdersMap = repReceiptModalEl ? JSON.parse(repReceiptModalEl.getAttribute('data-orders') || '{}') : {};
+    const reportExcelData = repReceiptModalEl ? JSON.parse(repReceiptModalEl.getAttribute('data-excel') || '{}') : {};
     const formatRp = num => 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+
+    function escapeHtml(val) {
+        return String(val ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function exportReportExcel() {
+    const form = document.getElementById('repFilterForm');
+    const baseUrl = "{{ route('owner.reports.export-excel') }}";
+    if (!form) {
+        window.location.href = baseUrl;
+        return;
+    }
+    const params = new URLSearchParams(new FormData(form));
+    const query = params.toString();
+    window.location.href = query ? `${baseUrl}?${query}` : baseUrl;
+}
 
     function openReportReceipt(orderId) {
         const ord = reportOrdersMap[orderId];

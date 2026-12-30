@@ -136,7 +136,6 @@ class OwnerController extends Controller
                 $firstOrder = $customerOrders->first();
                 $name = trim((string) ($firstOrder->user->name ?? 'Pelanggan Umum'));
 
-                // Untuk order non-debt yang lunas, gunakan total_amount; untuk order debt, gunakan paid_amount
                 $totalPaidSpent = (float) $customerOrders->sum(function ($order) {
                     if (($order->payment_method ?? '') === 'debt') {
                         return (float) ($order->paid_amount ?? 0);
@@ -194,11 +193,13 @@ class OwnerController extends Controller
         ));
     }
 
-    public function reports(Request $request)
+    private function buildReportQueries(Request $request): array
     {
         $startDate = $request->input('start_date');
         $endDate = $request->input('end_date');
         $search = $request->input('search');
+        $paymentMethod = $request->input('payment_method');
+        $status = $request->input('status');
 
         $ordersQuery = Order::with(['user', 'cashier', 'orderItems.product']);
 
@@ -207,6 +208,10 @@ class OwnerController extends Controller
                 Carbon::parse($startDate)->startOfDay(),
                 Carbon::parse($endDate)->endOfDay(),
             ]);
+        } elseif ($startDate) {
+            $ordersQuery->where('created_at', '>=', Carbon::parse($startDate)->startOfDay());
+        } elseif ($endDate) {
+            $ordersQuery->where('created_at', '<=', Carbon::parse($endDate)->endOfDay());
         }
 
         if ($search) {
@@ -222,6 +227,14 @@ class OwnerController extends Controller
             });
         }
 
+        if ($paymentMethod) {
+            $ordersQuery->where('payment_method', $paymentMethod);
+        }
+
+        if ($status) {
+            $ordersQuery->where('status', $status);
+        }
+
         $paymentsQuery = DebtPayment::with(['debt.customer']);
 
         if ($startDate && $endDate) {
@@ -229,6 +242,10 @@ class OwnerController extends Controller
                 Carbon::parse($startDate)->startOfDay(),
                 Carbon::parse($endDate)->endOfDay(),
             ]);
+        } elseif ($startDate) {
+            $paymentsQuery->where('created_at', '>=', Carbon::parse($startDate)->startOfDay());
+        } elseif ($endDate) {
+            $paymentsQuery->where('created_at', '<=', Carbon::parse($endDate)->endOfDay());
         }
 
         if ($search) {
@@ -236,6 +253,35 @@ class OwnerController extends Controller
                 $q->where('name', 'like', "%{$search}%");
             });
         }
+
+        $debtsQuery = Debt::where('status', '!=', 'paid');
+        if ($search) {
+            $debtsQuery->whereHas('customer', function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%");
+            });
+        }
+
+        return compact(
+            'ordersQuery',
+            'paymentsQuery',
+            'debtsQuery',
+            'startDate',
+            'endDate',
+            'search',
+            'paymentMethod',
+            'status'
+        );
+    }
+
+    public function reports(Request $request)
+    {
+        $q = $this->buildReportQueries($request);
+        $ordersQuery = $q['ordersQuery'];
+        $paymentsQuery = $q['paymentsQuery'];
+        $debtsQuery = $q['debtsQuery'];
+        $startDate = $q['startDate'];
+        $endDate = $q['endDate'];
+        $search = $q['search'];
 
         // Omzet masuk riil: order cash/qris + DP/bayar awal order debt + cicilan utang
         $cashQrisOmzet = (clone $ordersQuery)
@@ -252,13 +298,6 @@ class OwnerController extends Controller
 
         $totalReportOmzet = (float) $cashQrisOmzet + (float) $debtDpOmzet + (float) $installmentOmzet;
         $totalReportTransactions = (clone $ordersQuery)->count() + (clone $paymentsQuery)->count();
-
-        $debtsQuery = Debt::where('status', '!=', 'paid');
-        if ($search) {
-            $debtsQuery->whereHas('customer', function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%");
-            });
-        }
         $totalReportDebt = $debtsQuery->sum('remaining_debt');
 
         $allOrders = $ordersQuery->latest()->paginate(15)->withQueryString();
@@ -274,5 +313,136 @@ class OwnerController extends Controller
             'endDate',
             'search'
         ));
+    }
+
+    public function exportReportsExcel(Request $request)
+    {
+        $q = $this->buildReportQueries($request);
+        $ordersQuery = $q['ordersQuery'];
+        $paymentsQuery = $q['paymentsQuery'];
+        $debtsQuery = $q['debtsQuery'];
+
+        $orders = (clone $ordersQuery)->latest()->get();
+        $payments = (clone $paymentsQuery)->latest()->get();
+
+        $activeOrders = $orders->filter(fn($o) => ($o->status ?? '') !== 'cancelled');
+        $sumCash = (float) $activeOrders->where('payment_method', 'cash')->sum('total_amount');
+        $sumQris = (float) $activeOrders->where('payment_method', 'qris')->sum('total_amount');
+        $sumDebt = (float) $activeOrders->where('payment_method', 'debt')->sum('total_amount');
+        $sumCicilan = (float) $payments->sum('amount_paid');
+
+        $cashQrisOmzet = (float) $activeOrders->where('payment_method', '!=', 'debt')->sum('total_amount');
+        $debtDpOmzet = (float) $activeOrders->where('payment_method', 'debt')->sum('paid_amount');
+        $totalReportOmzet = $cashQrisOmzet + $debtDpOmzet + $sumCicilan;
+        $totalReportTransactions = $orders->count() + $payments->count();
+        $totalReportDebt = (float) $debtsQuery->sum('remaining_debt');
+
+        $periodStart = $q['startDate'] ?: 'Semua Tanggal Awal';
+        $periodEnd = $q['endDate'] ?: 'Tanggal Terkini';
+        $methodLabel = $q['paymentMethod'] ? strtoupper((string) $q['paymentMethod']) : 'SEMUA';
+        $statusLabel = $q['status'] ? strtoupper((string) $q['status']) : 'SEMUA';
+        $printedAt = now()->format('d/m/Y H:i') . ' WIB';
+        $printedBy = auth()->user()->name ?? 'Owner';
+
+        $esc = fn($v) => htmlspecialchars((string) ($v ?? ''), ENT_QUOTES, 'UTF-8');
+
+        $orderRowsHtml = '';
+        foreach ($orders as $ord) {
+            $timeStr = $ord->created_at ? Carbon::parse($ord->created_at)->format('d/m/Y H:i') : '-';
+            $customer = $ord->user->name ?? 'Umum';
+            $cashier = $ord->cashier->name ?? 'Kasir';
+            $itemsText = collect($ord->orderItems ?? [])->map(function ($it) {
+                $name = $it->product->name ?? 'Produk';
+                $qty = $it->quantity ?? 0;
+                $sub = !is_null($it->subtotal) ? ' - Rp ' . number_format((float) $it->subtotal, 0, ',', '.') : '';
+                return "{$name} (x{$qty}){$sub}";
+            })->implode('; ');
+
+            $orderRowsHtml .= '<tr>'
+                . '<td>' . $esc('#' . $ord->id) . '</td>'
+                . '<td>' . $esc($timeStr) . '</td>'
+                . '<td>' . $esc($customer) . '</td>'
+                . '<td>' . $esc($cashier) . '</td>'
+                . '<td>' . $esc($itemsText) . '</td>'
+                . '<td>' . $esc(strtoupper((string) ($ord->payment_method ?? 'cash'))) . '</td>'
+                . '<td align="right">' . (float) ($ord->paid_amount ?? 0) . '</td>'
+                . '<td align="right">' . (float) ($ord->change_amount ?? 0) . '</td>'
+                . '<td>' . $esc(strtoupper((string) ($ord->status ?? 'unpaid'))) . '</td>'
+                . '<td align="right">' . (float) ($ord->total_amount ?? 0) . '</td>'
+                . '</tr>';
+        }
+        if ($orderRowsHtml === '') {
+            $orderRowsHtml = '<tr><td colspan="10" align="center">Tidak ada data transaksi sesuai filter.</td></tr>';
+        }
+
+        $paymentRowsHtml = '';
+        foreach ($payments as $p) {
+            $pTime = $p->created_at ? Carbon::parse($p->created_at)->format('d/m/Y H:i') : '-';
+            $cust = $p->debt->customer->name ?? 'Pelanggan';
+            $rem = (float) ($p->debt->remaining_debt ?? 0);
+            $st = $rem <= 0 ? 'LUNAS' : 'DICICIL';
+
+            $paymentRowsHtml .= '<tr>'
+                . '<td>' . $esc($pTime) . '</td>'
+                . '<td>' . $esc($cust) . '</td>'
+                . '<td align="right">' . (float) ($p->amount_paid ?? 0) . '</td>'
+                . '<td align="right">' . $rem . '</td>'
+                . '<td>' . $esc($st) . '</td>'
+                . '</tr>';
+        }
+        if ($paymentRowsHtml === '') {
+            $paymentRowsHtml = '<tr><td colspan="5" align="center">Belum ada riwayat pembayaran cicilan utang.</td></tr>';
+        }
+
+        $html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>'
+            . 'body{font-family:Arial,sans-serif;font-size:11px;color:#0f172a;}'
+            . 'table{border-collapse:collapse;width:100%;margin-bottom:16px;}'
+            . 'th,td{border:1px solid #cbd5e1;padding:6px 8px;vertical-align:top;}'
+            . 'th{background:#1c2a3a;color:#fff;font-weight:bold;}'
+            . '.summary-th{background:#e2e8f0;color:#0f172a;text-align:left;}'
+            . '</style></head><body>'
+            . '<h2 style="margin:0 0 4px;color:#1c2a3a;">MADUSIS — LAPORAN KEUANGAN &amp; AUDIT UTANG</h2>'
+            . '<div style="font-size:10px;color:#475569;margin-bottom:12px;">'
+            . 'Periode: ' . $esc($periodStart) . ' s/d ' . $esc($periodEnd)
+            . ' | Metode: ' . $esc($methodLabel)
+            . ' | Status: ' . $esc($statusLabel)
+            . ' | Dicetak: ' . $esc($printedAt)
+            . ' | Oleh: ' . $esc($printedBy)
+            . '</div>'
+            . '<table><tr>'
+            . '<th class="summary-th">Total Transaksi</th>'
+            . '<th class="summary-th">Total Omzet Masuk</th>'
+            . '<th class="summary-th">Sisa Utang Aktif</th>'
+            . '<th class="summary-th">Cash</th>'
+            . '<th class="summary-th">QRIS</th>'
+            . '<th class="summary-th">Bon / Debt</th>'
+            . '<th class="summary-th">Cicilan Utang</th>'
+            . '</tr><tr>'
+            . '<td align="right">' . $totalReportTransactions . '</td>'
+            . '<td align="right">' . $totalReportOmzet . '</td>'
+            . '<td align="right">' . $totalReportDebt . '</td>'
+            . '<td align="right">' . $sumCash . '</td>'
+            . '<td align="right">' . $sumQris . '</td>'
+            . '<td align="right">' . $sumDebt . '</td>'
+            . '<td align="right">' . $sumCicilan . '</td>'
+            . '</tr></table>'
+            . '<h3>1. Riwayat Penjualan POS (' . $orders->count() . ' data)</h3>'
+            . '<table><thead><tr>'
+            . '<th>ID</th><th>Waktu</th><th>Pelanggan</th><th>Kasir Bertugas</th><th>Item Dibeli</th>'
+            . '<th>Metode</th><th>Dibayar</th><th>Kembalian</th><th>Status</th><th>Total Transaksi</th>'
+            . '</tr></thead><tbody>' . $orderRowsHtml . '</tbody></table>'
+            . '<h3>2. Log Pelunasan &amp; Pembayaran Cicilan Utang (' . $payments->count() . ' data)</h3>'
+            . '<table><thead><tr>'
+            . '<th>Waktu Pembayaran</th><th>Nama Pelanggan</th><th>Nominal Dibayar</th><th>Sisa Utang Terakhir</th><th>Status Bon</th>'
+            . '</tr></thead><tbody>' . $paymentRowsHtml . '</tbody></table>'
+            . '</body></html>';
+
+        $filename = 'Laporan_Keuangan_Madusis_' . now()->format('Ymd_His') . '.xls';
+
+        return response("\xEF\xBB\xBF" . $html, 200, [
+            'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Cache-Control' => 'max-age=0',
+        ]);
     }
 }

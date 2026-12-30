@@ -439,10 +439,10 @@
     }
     .btn-dbt-manage:active { transform: scale(0.96); }
 
-    .btn-dbt-archive {
-        background: var(--mds-surface);
-        color: var(--mds-navy);
-        border: 1px solid var(--mds-border);
+.btn-dbt-delete-paid {
+        background: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%);
+        color: #ffffff;
+        border: none;
         padding: 10px 16px;
         border-radius: 11px;
         font-size: 12px;
@@ -454,14 +454,22 @@
         gap: 7px;
         white-space: nowrap;
         font-family: inherit;
-        transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+        box-shadow: 0 8px 18px rgba(220, 38, 38, 0.25);
+        transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
     }
-    .btn-dbt-archive:hover {
+    .btn-dbt-delete-paid:hover {
         transform: translateY(-1.5px);
-        border-color: var(--mds-blue);
-        background: var(--mds-blue-soft);
+        filter: brightness(1.06);
+        box-shadow: 0 12px 22px rgba(220, 38, 38, 0.34);
     }
-    .btn-dbt-archive:active { transform: scale(0.97); }
+    .btn-dbt-delete-paid:active { transform: scale(0.97); }
+    html[data-theme="dark"] .btn-dbt-delete-paid,
+    html.dark .btn-dbt-delete-paid,
+    body.dark .btn-dbt-delete-paid {
+        background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+        color: #ffffff;
+        border: none;
+    }
 
     .debt-amount-due { color: #dc2626; }
     .debt-amount-settled { color: #16a34a; }
@@ -502,6 +510,105 @@
         padding: 8px 10px;
     }
     .dbt-mobile-actions .btn-dbt-manage { width: 100%; }
+
+    /* Modal konfirmasi selaras dengan layouts/app.blade.php */
+    .mds-confirm-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(10, 18, 28, 0.62);
+        backdrop-filter: blur(5px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        z-index: 1000000;
+        opacity: 0;
+        transition: opacity 0.22s ease;
+    }
+    .mds-confirm-backdrop.is-open {
+        display: flex;
+        opacity: 1;
+    }
+    .mds-confirm-dialog {
+        width: 100%;
+        max-width: 390px;
+        background: var(--mds-surface);
+        color: var(--mds-text);
+        border: 1px solid var(--mds-border);
+        border-radius: 18px;
+        box-shadow: 0 24px 54px rgba(2, 6, 23, 0.42);
+        overflow: hidden;
+        transform: translateY(14px) scale(0.96);
+        opacity: 0;
+        transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+    .mds-confirm-backdrop.is-open .mds-confirm-dialog {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+    .mds-confirm-body {
+        padding: 22px 22px 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 10px;
+    }
+    .mds-confirm-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+        background: rgba(239, 68, 68, 0.14);
+        border: 1px solid rgba(239, 68, 68, 0.28);
+        color: #ef4444;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+    }
+    .mds-confirm-title {
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--mds-navy);
+    }
+    .mds-confirm-desc {
+        font-size: 12px;
+        line-height: 1.55;
+        color: var(--mds-muted);
+    }
+    .mds-confirm-foot {
+        padding: 12px 18px 18px;
+        display: flex;
+        gap: 10px;
+    }
+    .mds-confirm-btn {
+        flex: 1;
+        height: 40px;
+        border-radius: 11px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: inherit;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+    .mds-confirm-btn:active { transform: scale(0.97); }
+    .mds-confirm-cancel {
+        background: var(--mds-surface-2);
+        color: var(--mds-navy);
+        border: 1px solid var(--mds-border);
+    }
+    .mds-confirm-cancel:hover { border-color: var(--mds-blue); }
+    .mds-confirm-danger {
+        background: linear-gradient(135deg, #b91c1c 0%, #ef4444 100%);
+        color: #ffffff;
+        border: none;
+        box-shadow: 0 8px 18px rgba(239, 68, 68, 0.28);
+    }
+    .mds-confirm-danger:hover { filter: brightness(1.06); }
 
     @media (max-width: 1120px) {
         .kpi-showcase-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -552,7 +659,7 @@
         .dbt-header-actions { width: 100%; }
         .dbt-kpi-toggle-btn,
         .dbt-header-actions > form { flex: 1 1 130px; margin: 0; }
-        .dbt-header-actions > form > .btn-dbt-archive { width: 100%; }
+        .dbt-header-actions > form > .btn-dbt-delete-paid { width: 100%; }
         .dbt-search-box, .dbt-select { flex: 1 1 100%; max-width: 100%; }
     }
     @media (max-width: 640px) {
@@ -605,13 +712,11 @@
                 <span id="toggleDbtKpiLabel">Tampilkan KPI</span>
             </button>
 
-            <form action="{{ route('debts.archivePaid') }}" method="POST"
-                style="margin: 0;"
-                onsubmit="return confirm('Yakin ingin mengarsipkan semua utang yang sudah lunas?')">
+            <form id="deletePaidDebtsForm" action="{{ route('debts.archivePaid') }}" method="POST" style="margin: 0;">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class="btn-dbt-archive">
-                    <i class="fa-solid fa-box-archive"></i> Arsipkan yang Lunas
+                <button type="button" class="btn-dbt-delete-paid" onclick="openDeletePaidModal()">
+                    <i class="fa-solid fa-trash-can"></i> Hapus yang Sudah Lunas
                 </button>
             </form>
         </div>
@@ -662,7 +767,7 @@
                         <span class="mds-kpi-icon icon-emerald"><i class="fa-solid fa-circle-check"></i></span>
                     </div>
                     <div class="mds-kpi-value num">{{ $paidCount }} Bon</div>
-                    <div class="mds-kpi-foot">&#8599; Siap diarsipkan</div>
+                    <div class="mds-kpi-foot">&#8599; Siap dihapus</div>
                 </div>
             </section>
         </div>
@@ -802,9 +907,56 @@
 </div>
 @endsection
 
+@section('modals')
+<div id="mdsDeletePaidModal" class="mds-confirm-backdrop" role="dialog" aria-modal="true" aria-labelledby="mdsDeletePaidTitle" onclick="if (event.target === this) closeDeletePaidModal();">
+    <div class="mds-confirm-dialog">
+        <div class="mds-confirm-body">
+            <div class="mds-confirm-icon">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <div id="mdsDeletePaidTitle" class="mds-confirm-title">Hapus Utang yang Sudah Lunas?</div>
+            <p class="mds-confirm-desc">
+                Semua data bon dengan status <strong>LUNAS</strong> ({{ $paidCount }} bon) akan dihapus permanen dari daftar dan tidak dapat dikembalikan.
+            </p>
+        </div>
+        <div class="mds-confirm-foot">
+            <button type="button" class="mds-confirm-btn mds-confirm-cancel" onclick="closeDeletePaidModal()">
+                Batal
+            </button>
+            <button type="button" class="mds-confirm-btn mds-confirm-danger" onclick="submitDeletePaidDebts()">
+                <i class="fa-solid fa-trash-can"></i> Ya, Hapus
+            </button>
+        </div>
+    </div>
+</div>
+@endsection
+
 @section('scripts')
 <script>
     let isMobileDbtKpiOpen = false;
+
+    function openDeletePaidModal() {
+        const modal = document.getElementById('mdsDeletePaidModal');
+        if (!modal) return;
+        modal.style.display = 'flex';
+        requestAnimationFrame(() => modal.classList.add('is-open'));
+    }
+
+    function closeDeletePaidModal() {
+        const modal = document.getElementById('mdsDeletePaidModal');
+        if (!modal) return;
+        modal.classList.remove('is-open');
+        setTimeout(() => {
+            if (!modal.classList.contains('is-open')) {
+                modal.style.display = 'none';
+            }
+        }, 220);
+    }
+
+    function submitDeletePaidDebts() {
+        const form = document.getElementById('deletePaidDebtsForm');
+        if (form) form.submit();
+    }
 
     function isMobileDbtViewport() {
         return window.innerWidth <= 768;
@@ -878,6 +1030,12 @@
     document.addEventListener('DOMContentLoaded', function () {
         applyDbtKpiViewportState();
         filterDebtsTable();
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closeDeletePaidModal();
+            }
+        });
     });
 </script>
 @endsection

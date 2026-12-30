@@ -213,17 +213,99 @@
 
     .receipt-modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 99999; padding: 16px; }
     .receipt-modal-card { width: 100%; max-width: 420px; background: var(--pos-surface); border-radius: 16px; border: 1px solid var(--pos-border); overflow: visible; display: flex; flex-direction: column; max-height: none; box-shadow: var(--pos-shadow); }
+    .receipt-modal-header { background: linear-gradient(135deg, #1c2a3a 0%, #0284c7 100%); color: #ffffff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-radius: 16px 16px 0 0; }
+    .receipt-modal-title-group { display: flex; align-items: center; gap: 8px; text-align: left; }
     .receipt-body-scroll { padding: 14px 18px; overflow: visible; max-height: none; color: var(--pos-text); }
     .receipt-divider { border-top: 1px dashed var(--pos-border-strong); margin: 9px 0; }
-    .receipt-row { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; margin-bottom: 5px; }
+    .receipt-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-size: 11px; margin-bottom: 5px; }
     .receipt-actions { padding: 11px 18px; border-top: 1px solid var(--pos-border); display: flex; gap: 8px; background: var(--pos-surface-2); border-radius: 0 0 16px 16px; }
 
+    @page {
+        size: auto;
+        margin: 6mm;
+    }
+
     @media print {
-        body * { visibility: hidden !important; }
-        #receiptModalBackdrop, #receiptModalBackdrop * { visibility: visible !important; }
-        #receiptModalBackdrop { position: fixed !important; inset: 0 !important; background: #ffffff !important; padding: 0 !important; }
-        .receipt-modal-card { max-width: 100% !important; box-shadow: none !important; border: none !important; max-height: none !important; }
-        .receipt-actions, .receipt-close-btn { display: none !important; }
+        html, body {
+            width: 100% !important;
+            min-height: 0 !important;
+            height: auto !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #ffffff !important;
+            overflow: visible !important;
+        }
+        #posLayout,
+        .mobile-summary-float,
+        #mobileBackToTopBtn,
+        .toast-notification,
+        .receipt-actions,
+        .receipt-close-btn {
+            display: none !important;
+        }
+        #receiptModalBackdrop {
+            position: static !important;
+            display: block !important;
+            inset: auto !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            background: #ffffff !important;
+            backdrop-filter: none !important;
+            width: 100% !important;
+            height: auto !important;
+            min-height: 0 !important;
+            overflow: visible !important;
+        }
+        .receipt-modal-card {
+            position: static !important;
+            display: block !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            box-shadow: none !important;
+            border: none !important;
+            border-radius: 0 !important;
+            background: #ffffff !important;
+            color: #0f172a !important;
+            max-height: none !important;
+            overflow: visible !important;
+        }
+        .receipt-modal-header {
+            background: #ffffff !important;
+            color: #0f172a !important;
+            border-bottom: 1.5px solid #0f172a !important;
+            border-radius: 0 !important;
+            padding: 4px 0 6px 0 !important;
+            justify-content: flex-start !important;
+            text-align: left !important;
+            break-after: avoid;
+            page-break-after: avoid;
+        }
+        .receipt-modal-title-group {
+            width: 100% !important;
+            justify-content: flex-start !important;
+            text-align: left !important;
+        }
+        .receipt-body-scroll {
+            padding: 8px 0 0 0 !important;
+            background: #ffffff !important;
+            color: #0f172a !important;
+            overflow: visible !important;
+            max-height: none !important;
+        }
+        .receipt-divider {
+            border-top: 1px dashed #334155 !important;
+            margin: 6px 0 !important;
+        }
+        .receipt-row {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: flex-start !important;
+            gap: 10px !important;
+            color: #0f172a !important;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
     }
 </style>
 @endsection
@@ -495,8 +577,8 @@
     @endphp
     <div id="receiptModalBackdrop" class="receipt-modal-backdrop" onclick="if(event.target === this) closeReceiptModal()">
         <div class="receipt-modal-card" role="dialog" aria-modal="true" aria-label="Struk Transaksi">
-            <div style="background: linear-gradient(135deg, #1c2a3a 0%, #0284c7 100%); color: #ffffff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-radius: 16px 16px 0 0;">
-                <div style="display: flex; align-items: center; gap: 8px;">
+            <div class="receipt-modal-header">
+                <div class="receipt-modal-title-group">
                     <i class="fa-solid fa-receipt"></i>
                     <strong style="font-size: 13px;">Struk Transaksi {{ $rcptCode }}</strong>
                 </div>
@@ -543,7 +625,7 @@
                         $itSubtotal = (float) (data_get($it, 'subtotal') ?? ($itQty * $itPrice));
                     @endphp
                     <div class="receipt-row">
-                        <div style="min-width: 0;">
+                        <div style="min-width: 0; flex: 1;">
                             <div style="font-weight: 600; color: var(--pos-text); line-height: 1.25;">{{ $itName }}</div>
                             <div style="font-size: 10px; color: var(--pos-muted);">{{ $itQty }} {{ $itUnit }} &times; Rp {{ number_format($itPrice, 0, ',', '.') }}</div>
                         </div>
@@ -973,7 +1055,11 @@
     }
 
     function closeReceiptModal() { document.getElementById('receiptModalBackdrop')?.remove(); }
-    function printReceiptModal() { window.print(); }
+    function printReceiptModal() {
+        requestAnimationFrame(() => {
+            window.print();
+        });
+    }
 
     document.addEventListener('DOMContentLoaded', function() {
         toggleCashInput();
